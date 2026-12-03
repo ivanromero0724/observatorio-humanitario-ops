@@ -3,6 +3,8 @@
 Organizado por datos disponibles: amenazas, movilidad, vulnerabilidad,
 respuesta y fichas; sin niveles de prioridad no validados.
 
+Versión 2026-12-02: panorama de cinco mapas semaforizados, temas UNODC, separación
+capacidad sanitaria / determinantes y respuesta sectorial sin financiación FTS.
 Ajustes de interfaz 20-nov-2026: ACLED con comparación regional antes del detalle por país;
 incidencia OPHI MPI en el selector de Salud y sociedad.
 Versión ACLED Conflict Index 2025 (20-nov-2026): clasificación mundial, cuatro dimensiones.
