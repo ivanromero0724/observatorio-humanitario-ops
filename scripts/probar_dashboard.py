@@ -287,7 +287,7 @@ def main():
     # ausencia de observación como valores bajos.
     from panorama_general import (
         MAPS, monthly_frame, _tercile_breaks, _classify,
-        _scale_legend, _class_ranges, CLASSES
+        _scale_legend, _class_ranges, _country_tooltip, CLASSES
     )
     panorama=(ROOT/"panorama_general.py").read_text(encoding="utf-8")
     assert "Semáforo **comparativo**" not in panorama
@@ -295,9 +295,25 @@ def main():
     assert "linear-gradient" not in panorama
     assert "def _scale_legend(" in panorama
     assert "    _scale_legend()" not in panorama
-    assert '_scale_legend(frame, "muertes reportadas"' in panorama
-    assert 'else "eventos")' in panorama
-    assert "Escala regional" in panorama and "terciles" in panorama
+    assert '_scale_legend(frame, unit)' in panorama
+    assert '"Muertes" if metric == "muertes_reportadas" else "Eventos"' in panorama
+    assert "Escala regional" not in panorama
+    assert 'blocks = [block("Sin dato", NODATA, "—")]' in panorama
+    assert 'blocks.append(block(label, CLASSES[label], values))' in panorama
+    assert panorama.index('blocks = [block("Sin dato"') < panorama.index(
+        'blocks.append(block(label, CLASSES[label], values))')
+    assert 'max-width:430px' in panorama
+    # El tooltip de la superficie o el borde presenta país + medida y cifra.
+    assert 'hoveron="points+fills"' in panorama
+    assert 'hovertemplate=tip+"<extra></extra>"' in panorama
+    assert _country_tooltip("Colombia",1234,"Eventos","Alto") == (
+        "<b>Colombia</b><br>Eventos: 1,234<br>Categoría: Alto")
+    assert _country_tooltip("Haití",0,"Muertes","Cero") == (
+        "<b>Haití</b><br>Muertes: 0<br>Categoría: Cero")
+    assert _country_tooltip("México",float("nan"),"Eventos",None) == (
+        "<b>México</b><br>Eventos: Sin dato")
+    assert "<script>" not in _country_tooltip(
+        "<script>",2,"Muertes","Bajo")
     assert set(CLASSES)=={"Cero","Bajo","Medio","Alto"}
     assert len(set(CLASSES.values()))==4
     assert CLASSES["Cero"]=="#54A98B"
