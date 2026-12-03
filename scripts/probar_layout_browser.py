@@ -119,6 +119,26 @@ def main():
             if cells.count()<2:
                 raise AssertionError(f"{label}: banda de KPIs incompleta")
             print("BANDA_KPI",label,{"indicadores":cells.count()},flush=True)
+            if label == "Panorama general":
+                # Revisar el KPI realmente renderizado, no solo el código fuente.
+                value = cells.first.locator(".ops-strip-value").inner_text().strip()
+                caption = cells.first.locator(".ops-strip-label").inner_text().strip()
+                if caption != "MONITOREO MÁS RECIENTE":
+                    raise AssertionError(
+                        f"El primer KPI no es el monitoreo mensual: {caption!r}"
+                    )
+                if not (len(value.split()) == 2 and value.split()[1].isdigit()
+                        and value.split()[0] in (
+                            "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+                            "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre",
+                            "Diciembre")):
+                    raise AssertionError(f"El primer KPI no presenta Mes Año: {value!r}")
+                overflow = cells.first.locator(".ops-strip-value").evaluate(
+                    "e => e.scrollWidth > e.clientWidth + 1"
+                )
+                if overflow:
+                    raise AssertionError(f"Mes de monitoreo recortado: {value!r}")
+                print("MES_MONITOREO_VISIBLE", value, flush=True)
             # v4 tiene paneles iguales visibles en cada página; no requiere
             # entrar a pestañas para medirlos.
             geom=geometries(page)
