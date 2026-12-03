@@ -256,8 +256,8 @@ def panorama_page(D, selected, names=None):
     })
     mes_monitoreado = _month_label(periodos[-1]) if periodos else "Sin datos"
     metric_strip([
-        (mes_monitoreado, "MONITOREO MÁS RECIENTE",
-         "Último mes disponible entre los indicadores"),
+        (mes_monitoreado, "PANORAMA DEL ÚLTIMO MES",
+         "Periodo más reciente disponible"),
         (str(len(selected)), "PAÍSES EN EL ÁMBITO",
          "Subregión y país seleccionados"),
         ("5", "INDICADORES",
