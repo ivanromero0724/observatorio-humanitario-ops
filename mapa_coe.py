@@ -104,6 +104,16 @@ def _numeric_legend(fig, mode, maximum, legend_title):
     )
 
 
+def _map_number(value, mode, unit):
+    """Formato del tooltip: coma para miles, punto para decimales."""
+    number = float(value)
+    if mode in ("severity", "risk"):
+        return f"{number:,.1f} / 10"
+    if unit.casefold().startswith("tasa por"):
+        return f"{number:,.1f} {unit}"
+    return f"{number:,.0f} {unit}"
+
+
 def pa_map(frame, mode, legend_title, height=428, unit="eventos"):
     """Coropleta descriptiva nacional sin zoom/pan y con hover accesible."""
     geo = geography()
@@ -137,14 +147,14 @@ def pa_map(frame, mode, legend_title, height=428, unit="eventos"):
             shown = "Sin dato comparable"
         elif value == 0:
             color = BLUES[0]
-            shown = "0 / 10" if mode in ("severity", "risk") else "0 " + unit
+            shown = ("0 / 10" if mode in ("severity", "risk")
+                     else _map_number(value, mode, unit))
         else:
             z = (float(value) / 10) if mode in ("severity", "risk") else (
                 math.log1p(max(0, float(value))) / math.log1p(color_maximum))
             z = min(1, max(0, z))
             color = _gradient(z)
-            shown = (f"{float(value):,.1f} / 10" if mode in ("severity", "risk")
-                     else f"{float(value):,.0f} {unit}")
+            shown = _map_number(value, mode, unit)
         x, y = [], []
         for polygon in _parts(item.geometry):
             # Exterior, como el mapa de COE-regional; separación por islas.
@@ -169,7 +179,8 @@ def pa_map(frame, mode, legend_title, height=428, unit="eventos"):
                      showgrid=False, zeroline=False, scaleanchor="x",
                      scaleratio=1, constrain="domain")
     fig.update_layout(
-        height=height, paper_bgcolor="#FFFFFF", plot_bgcolor="#FFFFFF",
+        height=height, separators=".,",
+        paper_bgcolor="#FFFFFF", plot_bgcolor="#FFFFFF",
         font=dict(family=FONT, size=11, color=TEXT),
         margin=dict(l=2, r=2, t=4, b=4),
         dragmode=False, hovermode="closest", showlegend=False,
