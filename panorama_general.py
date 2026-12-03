@@ -93,22 +93,65 @@ def _interpolate_color(score: float | None) -> str:
     return "#" + "".join(f"{value:02X}" for value in rgb)
 
 
-def _scale_legend():
-    """Una leyenda limpia para todo el conjunto, sin emojis ni cortes visibles."""
+def _legend_values(frame: pd.DataFrame) -> tuple[float, float, float] | None:
+    """Mínimo, mediana y máximo de países con dato (ámbito regional)."""
+    values = pd.to_numeric(frame["valor"], errors="coerce")
+    values = values[values.notna() & values.ge(0)]
+    if values.empty:
+        return None
+    return float(values.min()), float(values.median()), float(values.max())
+
+
+def _scale_legend(frame: pd.DataFrame, unit: str):
+    """Leyenda individual con valores reales de cada indicador y mes.
+
+    Usa el mismo ámbito regional que relative_scores: el filtro de países
+    cambia lo mostrado en el mapa, pero no los extremos de la escala.
+    El centro de la rampa corresponde a la mediana (rango porcentual),
+    no al promedio aritmético de mínimo y máximo.
+    """
+    data = _legend_values(frame)
+    if data is None:
+        st.caption("Sin valores reportados para construir la escala de este mapa.")
+        return
+    minimum, median, maximum = data
     start, mid, end = RAMP
+    def number(v):
+        return f"{v:,.0f}"
+
+    if minimum == maximum:
+        st.markdown(
+            '<div style="display:flex;align-items:center;gap:8px;'
+            'font-size:11px;color:#5C7284;margin:5px 0 12px">'
+            f'<span style="width:11px;height:11px;border-radius:3px;'
+            f'background:{mid}"></span>'
+            f'<span>Único valor registrado en la región: '
+            f'{number(minimum)} {html.escape(unit)}</span>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(
+            '<div style="margin:5px 0 8px;font-size:11px;color:#5C7284">'
+            f'<div style="font-weight:600;margin-bottom:5px">'
+            f'Escala regional · {html.escape(unit)}</div>'
+            f'<div style="height:10px;width:100%;border-radius:8px;'
+            f'background:linear-gradient(to right,{start} 0%,'
+            f'{mid} 50%,{end} 100%)"></div>'
+            '<div style="display:flex;justify-content:space-between;'
+            'gap:6px;margin-top:5px;font-variant-numeric:tabular-nums">'
+            f'<span>Mín. {number(minimum)}</span>'
+            f'<span>Mediana {number(median)}</span>'
+            f'<span>Máx. {number(maximum)}</span>'
+            '</div></div>',
+            unsafe_allow_html=True,
+        )
     st.markdown(
-        '<div style="display:flex;align-items:center;flex-wrap:wrap;'
-        'column-gap:12px;row-gap:6px;margin:6px 0 17px;'
-        'font-size:12px;color:#5C7284">'
-        '<span>Menor valor</span>'
-        f'<span style="width:220px;max-width:45vw;height:9px;border-radius:10px;'
-        f'background:linear-gradient(to right,{start} 0%,'
-        f'{mid} 50%,{end} 100%)"></span>'
-        '<span>Mayor valor</span>'
-        f'<span style="width:11px;height:11px;border-radius:2px;'
-        f'background:{NODATA};border:1px solid #B9C5D0"></span>'
-        '<span>Sin dato</span>'
-        '</div>',
+        '<div style="display:flex;align-items:center;gap:5px;'
+        'font-size:11px;color:#5C7284;margin:0 0 7px">'
+        f'<span style="width:10px;height:10px;background:{NODATA};'
+        'border:1px solid #B9C5D0;border-radius:2px"></span>'
+        '<span>Sin dato</span></div>',
         unsafe_allow_html=True,
     )
 
@@ -184,7 +227,6 @@ def panorama_page(D, selected, names=None):
         ("5", "INDICADORES",
          "Cuatro ACLED/HAPI y uno IDMC IDU"),
     ])
-    _scale_legend()
     for i in range(0, len(specs), 2):
         cols = st.columns(2, gap="medium")
         for col, item in zip(cols, specs[i:i+2]):
@@ -195,6 +237,8 @@ def panorama_page(D, selected, names=None):
                           source, height=H):
                     _map(frame, selected, scores,
                          chart_key=f"panorama_{kind}_{metric}")
+                    _scale_legend(frame, "muertes reportadas"
+                                  if metric == "muertes_reportadas" else "eventos")
     st.caption(
         "Referencia temporal: el último mes publicado se identifica por indicador. "
         "Los cinco mapas pueden corresponder a meses distintos. "
