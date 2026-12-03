@@ -16,6 +16,7 @@ from playwright.sync_api import sync_playwright
 OUTPUT=Path("docs/qa_capturas")
 OUTPUT.mkdir(parents=True,exist_ok=True)
 PAGES=[
+    ("Panorama general","panorama_general"),
     ("Amenazas y eventos","amenazas_eventos"),
     ("Vulnerabilidad y respuesta","vulnerabilidad_respuesta"),
     ("Perfiles por país","perfil_pais"),
@@ -196,6 +197,12 @@ def main():
         for page_label, topic, expected, shot in [
             ("Amenazas y eventos", "Índice de conflicto (ACLED)",
              "Clasificación del conflicto por país", "amenazas_acled_index"),
+            ("Amenazas y eventos", "Delitos y economías ilícitas",
+             "Distribución geográfica", "amenazas_unodc_sexual"),
+            ("Amenazas y eventos", "Delitos y economías ilícitas",
+             "Distribución geográfica", "amenazas_unodc_trata"),
+            ("Amenazas y eventos", "Delitos y economías ilícitas",
+             "Distribución geográfica", "amenazas_unodc_drogas"),
             ("Amenazas y eventos", "Crisis evaluadas y acceso",
              "Tres pilares de acceso", "acaps_desglose"),
             ("Amenazas y eventos", "Seguridad del personal humanitario",
@@ -210,8 +217,10 @@ def main():
              "Población desplazada registrada en la operación", "movilidad_dtm"),
             ("Vulnerabilidad y respuesta", "Personas en necesidad",
               "Estimaciones nacionales de PiN", "vulnerabilidad_pin"),
-            ("Vulnerabilidad y respuesta", "Salud y sociedad",
-             "Comparación entre países", "vulnerabilidad_ops"),
+            ("Vulnerabilidad y respuesta", "Capacidad de respuesta en salud",
+             "Comparación entre países", "vulnerabilidad_salud"),
+            ("Vulnerabilidad y respuesta", "Determinantes sociales",
+             "Comparación entre países", "vulnerabilidad_social"),
             ("Vulnerabilidad y respuesta", "Seguridad alimentaria",
              "Población estimada por fase IPC", "vulnerabilidad_ipc"),
             ("Vulnerabilidad y respuesta", "Respuesta",
@@ -232,6 +241,15 @@ def main():
                 page.locator('[data-testid="stMainBlockContainer"]').get_by_text(
                     topic, exact=True).last.click(timeout=25000)
                 previous_pair = (page_label, topic)
+            if shot in ("amenazas_unodc_trata","amenazas_unodc_drogas"):
+                topic_unodc={
+                    "amenazas_unodc_trata":"Trata de personas",
+                    "amenazas_unodc_drogas":"Incautaciones de drogas",
+                }[shot]
+                component=page.locator(".st-key-op_unodc_topic")
+                component.wait_for(timeout=30000)
+                component.get_by_text(topic_unodc,exact=True).last.click(
+                    timeout=25000,force=True)
             if shot in ("movilidad_gidd","movilidad_idu","movilidad_dtm"):
                 # Movilidad está dentro de Amenazas. Abrir primero su subtema
                 # Desplazamiento interno y luego el modo GIDD / IDU / OIM.
@@ -251,8 +269,11 @@ def main():
             page.wait_for_timeout(900)
             if page.locator('[data-testid="stException"]').count():
                 raise RuntimeError(f"{page_label} / {topic}: excepción en la app")
-            if shot in ("amenazas_acled_index", "acaps_desglose", "amenazas_awsd", "movilidad_acnur", "movilidad_gidd",
-                        "movilidad_idu", "vulnerabilidad_ops",
+            if shot in ("amenazas_acled_index", "amenazas_unodc_sexual",
+                        "amenazas_unodc_trata", "amenazas_unodc_drogas",
+                        "acaps_desglose", "amenazas_awsd", "movilidad_acnur",
+                        "movilidad_gidd", "movilidad_idu",
+                        "vulnerabilidad_salud", "vulnerabilidad_social",
                         "vulnerabilidad_respuesta_3w", "perfil_movilidad",
                         "perfil_riesgo", "perfil_informes"):
                 page.screenshot(path=str(OUTPUT/f"{shot}.png"),
