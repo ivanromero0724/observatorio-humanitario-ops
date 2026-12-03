@@ -23,6 +23,7 @@ from perfil_integral import profile_page
 from pin_utils import intersectoral_pin, sectoral_pin
 from vista_awsd_idmc import awsd_tab, gidd_tab, idu_tab
 from vista_conflict_index import acled_conflict_tab
+from vista_unodc import unodc_tab
 
 BLUE = "#009BDA"
 ORANGE = "#F36B32"
@@ -32,10 +33,9 @@ EVENT_TYPES = {
     "civilian_targeting": "Violencia contra civiles",
     "demonstration": "Manifestaciones",
 }
-OPS_OPTIONS = [
-    "GINI", "Escolaridad", "Mortalidad por homicidio",
-    "Médicos", "Enfermería", "Camas hospitalarias", "DTP3", "SRP1",
-]
+HEALTH_OPTIONS = ["Médicos","Enfermería","Camas hospitalarias","DTP3","SRP1"]
+SOCIAL_OPTIONS = ["GINI","Escolaridad","Mortalidad por homicidio"]
+OPS_OPTIONS = SOCIAL_OPTIONS + HEALTH_OPTIONS
 
 
 def _scope(D, selected):
@@ -230,14 +230,15 @@ def _subgroup(label, values, key):
 
 
 def amenazas_page(D, selected, names):
-    title("01 / AMENAZAS Y EVENTOS", "Amenazas y eventos humanitarios",
+    title("02 / AMENAZAS Y EVENTOS", "Amenazas y eventos humanitarios",
           "Violencia, crisis, seguridad humanitaria y movilidad forzada: "
           "información verificable por país.")
     topic = _subgroup("Subtema", ["Eventos de violencia",
                                   "Índice de conflicto (ACLED)",
                                   "Crisis evaluadas y acceso",
                                   "Seguridad del personal humanitario",
-                                  "Movilidad y desplazamiento"],
+                                  "Movilidad y desplazamiento",
+                                  "Delitos y economías ilícitas"],
                       "op_amenazas_grupo")
     if topic == "Eventos de violencia":
         _event_tab(D, selected)
@@ -247,6 +248,8 @@ def amenazas_page(D, selected, names):
         _crisis_tab(D, selected)
     elif topic == "Seguridad del personal humanitario":
         awsd_tab(D, selected)
+    elif topic == "Delitos y economías ilícitas":
+        unodc_tab(D, selected)
     else:
         _movilidad_tab(D, selected)
 
@@ -515,28 +518,26 @@ def _poverty_context_frame(D, selected):
     return frame[columns]
 
 
-def _ops_tab(D, selected):
+def _ops_tab(D, selected, group="health"):
+    """Un solo comparador, dos familias sin confundir su procedencia."""
+    is_social = group == "social"
     ops = filtered(D["ops"], selected)
-    poverty = _poverty_context_frame(D, selected)
+    poverty = _poverty_context_frame(D, selected) if is_social else pd.DataFrame()
     existing = set(ops["indicador"].dropna()) if not ops.empty else set()
-    opts = [x for x in OPS_OPTIONS if x in existing]
-    # El indicador debe ser visible sin desplazarse al final del selector.
-    # Mantenerlo aunque el país seleccionado no disponga de registros MPI.
-    if not D.get("mpi", pd.DataFrame()).empty:
+    opts = [x for x in (SOCIAL_OPTIONS if is_social else HEALTH_OPTIONS) if x in existing]
+    if is_social and not D.get("mpi", pd.DataFrame()).empty:
         opts.insert(1 if "GINI" in opts else 0, POVERTY_CONTEXT_INDICATOR)
     if not opts:
-        info_missing("indicadores de salud, sociedad y pobreza")
+        info_missing("indicadores disponibles para este ámbito")
         return
-
+    key = "op_social" if is_social else "op_health"
     l, r = st.columns([1.15, .85])
     with l:
         choice = st.selectbox(
-            "Indicador", opts, key="op_ops_ind",
+            "Indicador", opts, key=key+"_ind",
             format_func=lambda x: CONTEXT_INDICATOR_LABELS.get(x, x))
     with r:
-        common = st.checkbox("Mismo año en todos los países",
-                             key="op_ops_common")
-
+        common = st.checkbox("Mismo año en todos los países",key=key+"_common")
     is_poverty = choice == POVERTY_CONTEXT_INDICATOR
     source_data = poverty if is_poverty else ops
     source_label = ("OPHI MPI · vía OCHA HAPI" if is_poverty
@@ -544,43 +545,39 @@ def _ops_tab(D, selected):
     years = sorted(
         source_data[source_data["indicador"].eq(choice)]["periodo"]
         .dropna().astype(int).unique(), reverse=True)
-    year = (st.selectbox("Año", years, key="op_ops_year")
+    year = (st.selectbox("Año", years, key=key+"_year")
             if common and years else None)
     picked = latest_ops(source_data, choice, year).copy()
     if picked.empty:
-        info_missing("incidencia de pobreza multidimensional para el ámbito y año seleccionados"
-                     if is_poverty else "observaciones para la selección")
+        info_missing("observaciones para el indicador y año seleccionados")
         return
     picked["anio"] = picked["periodo"].astype(int)
     label = CONTEXT_INDICATOR_LABELS.get(choice, choice)
-
     metric_strip([
-        (f"{picked['iso3'].nunique()}/{len(selected)}", "PAÍSES CON DATO",
-         "OPHI MPI · vía HAPI" if is_poverty else "Indicador OPS seleccionado"),
+        (f"{picked['iso3'].nunique()}/{len(selected)}",
+         "PAÍSES CON DATO", source_label),
         (str(year) if year is not None else "Según país",
          "PERIODO", "Último por país" if year is None else "Año común"),
     ])
-    if is_poverty:
-        _section_note(
-            "Incidencia de pobreza multidimensional de OPHI, disponible "
-            "a través de OCHA HAPI (% de la población), no de Indicadores "
-            "Básicos de OPS. La cobertura y los años varían entre países; "
-            "al seleccionar un mismo año solo aparecen países con datos "
-            "para ese año."
+    if is_social:
+        st.caption(
+            "Determinantes sociales y contexto: desigualdad (Gini), educación, "
+            "pobreza multidimensional y mortalidad por homicidios. "
+            "La incidencia MPI proviene de OPHI/OCHA HAPI; los demás indicadores "
+            "provienen de OPS. Sin año común, cada país puede tener una fecha diferente."
         )
     else:
-        _section_note(
-            "Estos indicadores describen contexto y capacidad sanitaria nacional, "
-            "no respuesta operativa durante una crisis. Sin año común, cada país "
-            "puede tener un corte diferente."
+        st.caption(
+            "Disponibilidad de personal sanitario, camas y coberturas de vacunación "
+            "en la población general. Describen capacidad y cobertura del sistema, "
+            "no la capacidad de respuesta operativa desplegada en una emergencia. "
+            "Los años de referencia pueden diferir."
         )
-
     with card("Comparación entre países",
-              "Valor publicado y año de referencia disponibles al pasar el cursor.",
+              "Valor publicado y año de referencia visibles al pasar el cursor.",
               source_label):
         plot(strip_countries(picked, name="pais", val="valor", year="anio",
-                             units=label, max_items=25), height=425)
-
+                             units=label, max_items=25),height=425)
 
 
 def _ipc_tab(D, selected):
@@ -620,70 +617,46 @@ def _ipc_tab(D, selected):
 
 def _response_tab(D, selected):
     st.markdown("#### Presencia de organizaciones humanitarias")
+    st.caption("Número de organizaciones distintas reportadas por sector y "
+               "país (3W). No representa por sí solo el volumen ni la "
+               "cobertura efectiva de las intervenciones.")
     p = filtered(D["presence"], selected)
-    f = filtered(D["funding"], selected)
-    left, right = st.columns(2, gap="medium")
-    with left:
-        with card("Organizaciones reportadas por sector",
-                  "Número de organizaciones distintas dentro de cada sector y periodo.",
-                  "OCHA 3W vía HAPI", height=520):
-            if p.empty:
-                info_missing("presencia operativa en el ámbito")
-            else:
-                names = _countries(D)
-                host = st.selectbox("País", sorted(p["iso3"].unique(),
-                       key=lambda x: names.get(x, x)),
-                       format_func=lambda x: names.get(x, x), key="op_3w_host")
-                d = p[p["iso3"] == host].copy()
-                date = st.selectbox("Corte 3W", sorted(d["fecha_hasta"].dropna().unique(),
-                                    reverse=True), key="op_3w_date")
-                d = d[d["fecha_hasta"] == date]
-                plot(rank_bars(d, label="sector", value="organizaciones_distintas",
-                               units="Organizaciones", formats=".0f", limit=12), height=340)
-                st.caption("No sumar sectores: una misma organización puede trabajar en varios.")
-    with right:
-        with table_card("Financiación de planes humanitarios",
-                  "Requerimientos y fondos reportados para apelaciones identificadas.",
-                  "OCHA FTS vía HAPI · USD", height=520):
-            if f.empty:
-                info_missing("financiación humanitaria en el ámbito")
-            else:
-                names = _countries(D)
-                host = st.selectbox("País", sorted(f["iso3"].unique(),
-                       key=lambda x: names.get(x, x)),
-                       format_func=lambda x: names.get(x, x), key="op_fts_host")
-                d = f[f["iso3"] == host].copy()
-                d = d[d["appeal_code"].fillna("").astype(str).str.lower() != "not specified"]
-                d["anio"] = pd.to_numeric(d["reference_period_start"].astype(str).str[:4],
-                                           errors="coerce")
-                d = d[d["anio"] <= pd.Timestamp.today().year]
-                if d.empty:
-                    info_missing("planes identificados del país")
-                else:
-                    years = sorted(d["anio"].dropna().unique(), reverse=True)
-                    if years:
-                        year = st.selectbox("Año de apelación", years, key="op_fts_year")
-                        d = d[d["anio"] == year]
-                    table(d, height=355, columns=["appeal_name", "requirements_usd",
-                                                 "funding_usd", "funding_pct"],
-                          labels={"appeal_name": "Plan humanitario",
-                                  "requirements_usd": "Requerido (USD)",
-                                  "funding_usd": "Financiado (USD)",
-                                  "funding_pct": "Financiado (%)"})
-                    st.caption("No equivale a toda la ayuda recibida en el país.")
+    with card("Organizaciones reportadas por sector",
+              "Organizaciones distintas dentro de cada sector y corte.",
+              "OCHA 3W vía HAPI", height=530):
+        if p.empty:
+            info_missing("presencia operativa en el ámbito")
+            return
+        names = _countries(D)
+        host = st.selectbox("País", sorted(p["iso3"].unique(),
+                       key=lambda x:names.get(x,x)),
+                       format_func=lambda x:names.get(x,x),key="op_3w_host")
+        d = p[p["iso3"]==host].copy()
+        cuts = sorted(d["fecha_hasta"].dropna().unique(),reverse=True)
+        if not cuts:
+            info_missing("corte 3W publicado")
+            return
+        date=st.selectbox("Corte 3W",cuts,key="op_3w_date")
+        d=d[d["fecha_hasta"]==date]
+        plot(rank_bars(d,label="sector",value="organizaciones_distintas",
+                       units="Organizaciones",formats=".0f",limit=12),height=380)
+        st.caption("No sumar sectores: una organización puede trabajar en varios.")
 
 
 def vulnerabilidad_page(D, selected, names):
-    title("02 / VULNERABILIDAD Y RESPUESTA", "Vulnerabilidad y respuesta",
+    title("03 / VULNERABILIDAD Y RESPUESTA", "Vulnerabilidad y respuesta",
           "Riesgo estructural, contexto social y sanitario, personas en necesidad, seguridad alimentaria y respuesta.")
     topic = _subgroup("Subtema",
-                      ["Riesgo INFORM", "Salud y sociedad", "Personas en necesidad",
+                      ["Riesgo INFORM", "Capacidad de respuesta en salud",
+                       "Determinantes sociales", "Personas en necesidad",
                        "Seguridad alimentaria", "Respuesta"],
                       "op_vulnerabilidad_grupo")
     if topic == "Riesgo INFORM":
         risk_page(D, selected)
-    elif topic == "Salud y sociedad":
-        _ops_tab(D, selected)
+    elif topic == "Capacidad de respuesta en salud":
+        _ops_tab(D, selected, "health")
+    elif topic == "Determinantes sociales":
+        _ops_tab(D, selected, "social")
     elif topic == "Personas en necesidad":
         _pin_tab(D, selected)
     elif topic == "Seguridad alimentaria":
