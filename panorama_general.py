@@ -250,9 +250,14 @@ def panorama_page(D, selected, names=None):
         within = frame[frame["iso3"].isin(selected)]
         count = int(within["valor"].notna().sum())
         specs.append((kind,metric,heading,source,frame,last,breaks,count,within))
+    periodos = sorted({
+        item[5] for item in specs
+        if item[5] != "sin datos" and item[5] and item[7] > 0
+    })
+    mes_monitoreado = _month_label(periodos[-1]) if periodos else "Sin datos"
     metric_strip([
-        (str(sum(s[7] > 0 for s in specs)), "MAPAS CON DATOS",
-         "De cinco indicadores mensuales"),
+        (mes_monitoreado, "MONITOREO MÁS RECIENTE",
+         "Último mes disponible entre los indicadores"),
         (str(len(selected)), "PAÍSES EN EL ÁMBITO",
          "Subregión y país seleccionados"),
         ("5", "INDICADORES",
