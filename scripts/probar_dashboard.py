@@ -298,22 +298,38 @@ def main():
     assert '_scale_legend(frame, "muertes reportadas"' in panorama
     assert 'else "eventos")' in panorama
     assert "Escala regional" in panorama and "terciles" in panorama
-    assert set(CLASSES)=={"Baja","Media","Alta"}
-    assert len(set(CLASSES.values()))==3
-    demo=pd.DataFrame({"iso3":["A","B","C","D","E","F","G"],
-                       "valor":[0,0,1,2,3,4,float("nan")]})
+    assert set(CLASSES)=={"Cero","Bajo","Medio","Alto"}
+    assert len(set(CLASSES.values()))==4
+    assert CLASSES["Cero"]=="#54A98B"
+    assert "width:38px;height:8px" in panorama
+    assert "flex:0 0 76px" in panorama
+    assert "justify-content:flex-start" in panorama
+    demo=pd.DataFrame({"iso3":["A","B","C","D","E","F","G","H"],
+                       "valor":[0,0,1,2,3,4,6,float("nan")]})
     breaks=_tercile_breaks(demo)
     assert breaks is not None
-    assert _classify(0,breaks) == "Baja"
-    assert _classify(4,breaks) == "Alta"
+    # Los cortes ignoran los ceros; solo cuentan valores positivos.
+    positive=pd.DataFrame({"valor":[1,2,3,4,6]})
+    assert breaks==_tercile_breaks(positive)
+    assert _classify(0,breaks)=="Cero"
+    assert _classify(1,breaks)=="Bajo"
+    assert _classify(3,breaks)=="Medio"
+    assert _classify(6,breaks)=="Alto"
     assert _classify(float("nan"),breaks) is None
     assert _classify(-1,breaks) is None
     ranges=_class_ranges(demo)
-    assert ranges[0][0]=="Baja" and ranges[-1][0]=="Alta"
-    assert ranges[0][1]==0.0 and ranges[-1][2]==4.0
-    assert _class_ranges(pd.DataFrame({"valor":[float("nan")]})) == []
+    assert [x[0] for x in ranges]==["Cero","Bajo","Medio","Alto"]
+    assert ranges[0]==("Cero",0.0,0.0)
+    assert ranges[-1][2]==6.0
+    assert _class_ranges(pd.DataFrame({"valor":[float("nan")]}))==[]
+    # Caso extremo: solamente ceros y ausencia de datos.
+    only_zeros=pd.DataFrame({"valor":[0,0,float("nan")]})
+    assert _tercile_breaks(only_zeros) is None
+    assert _class_ranges(only_zeros)==[("Cero",0.0,0.0)]
+    assert _classify(0,None)=="Cero"
+    # Con empates no se separan países con el mismo valor.
     tied=pd.DataFrame({"valor":[0,0,0,0,0,3,3,5]})
-    assert _classify(0,_tercile_breaks(tied))==_classify(0,_tercile_breaks(tied))
+    assert _classify(3,_tercile_breaks(tied))==_classify(3,_tercile_breaks(tied))
     assert all(label in CLASSES for label,_,_ in _class_ranges(tied))
     assert len(MAPS)==5
     assert sum(k=="idu" for k,_,_,_ in MAPS)==1
