@@ -37,8 +37,8 @@ MAPS = [
      "ACLED vía OCHA HAPI · eventos"),
     ("demonstration", "eventos", "Manifestaciones · eventos",
      "ACLED vía OCHA HAPI · eventos"),
-    ("idu", "actualizaciones", "Desplazamiento reciente · eventos IDU",
-     "IDMC IDU · eventos de desplazamiento identificados"),
+    ("idu", "actualizaciones", "Desplazamiento interno · eventos recientes",
+     "Centro de Monitoreo del Desplazamiento Interno (IDMC) · IDU"),
 ]
 
 
@@ -221,7 +221,7 @@ def panorama_page(D, selected, names=None):
         "Los eventos recientes de desplazamiento interno se obtienen de las "
         "**Actualizaciones de Desplazamiento Interno (IDU)** del "
         "**Centro de Monitoreo del Desplazamiento Interno (IDMC)**. "
-        "Cada mapa muestra las cifras nacionales del indicador seleccionado."
+        "Cada mapa muestra las cifras nacionales correspondientes a su indicador."
     )
     specs=[]
     for kind, metric, heading, source in MAPS:
