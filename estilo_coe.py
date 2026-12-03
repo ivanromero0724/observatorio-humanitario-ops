@@ -423,7 +423,9 @@ div[class*="st-key-coe_table_"] [data-testid="stVerticalBlockBorderWrapper"] > d
   font-weight:800;
   line-height:1.12;
   letter-spacing:-.025em;
-  white-space:nowrap;
+  /* Las fechas (p. ej., Noviembre 2026) no deben recortarse en pantallas angostas. */
+  white-space:normal;
+  overflow-wrap:break-word;
 }
 .ops-strip-label{
   font-size:.70rem;
