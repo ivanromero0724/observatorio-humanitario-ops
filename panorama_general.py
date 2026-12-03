@@ -233,7 +233,8 @@ def _month_label(period: str) -> str:
 
 def panorama_page(D, selected, names=None):
     title("01 / PANORAMA GENERAL", "Panorama regional de eventos",
-          "Cinco mapas para explorar la violencia y el desplazamiento interno en las Américas.")
+          "Monitoreo mensual de violencia y desplazamiento interno en las Américas, "
+          "con los datos más recientes disponibles.")
     st.caption(
         "Los registros de violencia política, manifestaciones y violencia contra "
         "civiles proceden de **Armed Conflict Location & Event Data (ACLED)**. "
@@ -263,7 +264,7 @@ def panorama_page(D, selected, names=None):
             kind,metric,heading,source,frame,last,breaks,count,within=item
             with col:
                 with card(heading,
-                          f"Último mes con registros: {_month_label(last)} · {count}/{len(selected)} países",
+                          f"Monitoreo mensual · {_month_label(last)} · {count}/{len(selected)} países con datos",
                           source, height=H):
                     unit = "Muertes" if metric == "muertes_reportadas" else "Eventos"
                     _map(frame, selected, breaks,
