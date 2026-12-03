@@ -255,6 +255,20 @@ def main():
     from observatorio_v4 import fmt
     assert fmt(12500) == "12,500" and fmt(12500.75,2) == "12,500.75"
     assert fmt(4.56,1) == "4.6"
+    # Etiquetas, guías y mapas comparten convención: 12,345.6 (no 12.345,6).
+    from observatorio_v2 import OPS_LABELS
+    from vista_unodc import SOURCES as UNODC_LABELS
+    from mapa_coe import _map_number
+    assert OPS_LABELS["Mortalidad por homicidio"].endswith("100,000")
+    assert OPS_LABELS["Médicos"].endswith("10,000 habitantes")
+    assert OPS_LABELS["Camas hospitalarias"].endswith("1,000 habitantes")
+    assert UNODC_LABELS["Delitos sexuales"]["unit"] == "Tasa por 100,000 habitantes"
+    assert "100,000 habitantes" in UNODC_LABELS["Delitos sexuales"]["introduction"]
+    assert "100,000 habitantes" in glossary["UNODC"][1]
+    assert _map_number(12345.67,"events","Tasa por 100,000 habitantes") == (
+        "12,345.7 Tasa por 100,000 habitantes")
+    assert _map_number(12345.67,"events","eventos") == "12,346 eventos"
+    assert _map_number(5.27,"risk","") == "5.3 / 10"
     from graficos import rank_bars
     import pandas as pd
     chart=rank_bars(pd.DataFrame({"nombre":["A"],"valor":[12345]}),
