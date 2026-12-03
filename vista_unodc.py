@@ -94,7 +94,7 @@ def unodc_tab(D: dict, selected: set[str]) -> None:
         return
     choice=st.selectbox("Indicador",options,
                         format_func=lambda k:cfg["types"][k],
-                        key="op_unodc_indicator")
+                        key="op_unodc_indicator_"+cfg["dataset"])
     source=filtered(raw,selected).copy()
     source=source[source["tipo"].eq(choice)].copy()
     source["valor"]=pd.to_numeric(source["valor"],errors="coerce")
