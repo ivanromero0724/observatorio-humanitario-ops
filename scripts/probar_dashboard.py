@@ -282,7 +282,28 @@ def main():
     nav=(ROOT/"observatorio_v6.py").read_text(encoding="utf-8")
     assert all(page in nav for page in PAGES)
     assert "panorama_page(D,selected,names)" in nav
-    assert "Cómo interpretar los datos" in nav
+    assert "from guia_fuentes import guia_fuentes" in nav
+    assert "    guia_fuentes()" in nav
+    assert "Cómo interpretar los datos y las fuentes del Observatorio" not in nav
+    from guia_fuentes import FUENTES
+    assert list(FUENTES)==[
+        "Violencia y seguridad", "Movilidad y desplazamiento",
+        "Riesgo, salud y sociedad", "Necesidades y respuesta",
+    ]
+    assert sum(len(group) for group in FUENTES.values())==15
+    glossary={name:(expanded,description,url)
+              for group in FUENTES.values()
+              for name,expanded,description,url in group}
+    assert all(expanded and description and url.startswith("https://")
+               for expanded,description,url in glossary.values())
+    assert {"ACLED","ACAPS","AWSD","UNODC","IDMC","ACNUR / UNHCR",
+            "OIM / DTM","INFORM Risk","OPS / OMS","OPHI / IPM (MPI)",
+            "IPC","OCHA / PiN","OCHA / 3W","ReliefWeb","HDX / HAPI"
+            }==set(glossary)
+    assert "Global Internal Displacement Database" in glossary["IDMC"][1]
+    assert "Internal Displacement Updates" in glossary["IDMC"][1]
+    assert "Humanitarian API" in glossary["HDX / HAPI"][0]
+    assert "United Nations Survey" in glossary["UNODC"][1]
     # Cinco indicadores de magnitud relativa en el panorama, sin clasificar
     # ausencia de observación como valores bajos.
     from panorama_general import (
