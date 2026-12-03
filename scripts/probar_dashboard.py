@@ -288,7 +288,7 @@ def main():
     assert "from observatorio_v5 import quality_footer" not in nav
     assert "Cómo interpretar los datos y las fuentes del Observatorio" not in nav
     assert "Fuentes, alcance y limitaciones de los datos" not in nav
-    from guia_fuentes import FUENTES
+    from guia_fuentes import FUENTES, VINCULACIONES
     assert list(FUENTES)==[
         "Violencia y seguridad", "Movilidad y desplazamiento",
         "Riesgo, salud y sociedad", "Necesidades y respuesta",
@@ -307,6 +307,18 @@ def main():
     assert "Internal Displacement Updates" in glossary["IDMC"][1]
     assert "Humanitarian API" in glossary["HDX / HAPI"][0]
     assert "United Nations Survey" in glossary["UNODC"][1]
+    assert set(VINCULACIONES)==set(glossary), "Falta vinculación en alguna fuente"
+    assert all(isinstance(x, str) and len(x)>30 for x in VINCULACIONES.values())
+    assert "Comisión Europea" in VINCULACIONES["INFORM Risk"]
+    assert "Unión Europea" in VINCULACIONES["INFORM Risk"]
+    assert "PNUD" in VINCULACIONES["INFORM Risk"]
+    assert "Consejo Noruego para Refugiados" in VINCULACIONES["IDMC"]
+    assert "Universidad de Oxford" in VINCULACIONES["OPHI / IPM (MPI)"]
+    assert "Humanitarian Outcomes" in VINCULACIONES["AWSD"]
+    assert "Naciones Unidas" in VINCULACIONES["OCHA / 3W"]
+    guide=(ROOT/"guia_fuentes.py").read_text(encoding="utf-8")
+    assert "**Vinculación institucional:**" in guide
+    assert "**Información disponible:**" in guide
     # Cinco indicadores de magnitud relativa en el panorama, sin clasificar
     # ausencia de observación como valores bajos.
     from panorama_general import (
