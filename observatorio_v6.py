@@ -56,10 +56,6 @@ def main():
     else:
         perfil_page(D,selected,names)
     quality_footer(D,selected)
-    st.caption("Fuentes: OCHA HAPI/ACLED, IDMC, UNODC CTS/GLOTIP/"
-      "incautaciones, ACAPS, ACNUR, OIM DTM, AWSD, INFORM, OPS y ReliefWeb. "
-      "Indicadores con fechas y cobertura distintas; no implica una alerta "
-      "institucional ni sustituye la validación técnica.")
 
 if __name__=="__main__":
     main()
