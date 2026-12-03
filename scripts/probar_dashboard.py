@@ -6,6 +6,7 @@ from streamlit.testing.v1 import AppTest
 ROOT=Path(__file__).resolve().parents[1]
 APP=ROOT/"app.py"
 PAGES=[
+    "Panorama general",
     "Amenazas y eventos",
     "Vulnerabilidad y respuesta",
     "Perfiles por país",
@@ -203,17 +204,24 @@ def main():
     assert '"Incidencia de pobreza multidimensional (%)"' in operational
     assert "POVERTY_CONTEXT_INDICATOR" in operational
     assert 'opts.insert(1 if "GINI" in opts else 0, POVERTY_CONTEXT_INDICATOR)' in operational
+    assert 'HEALTH_OPTIONS = [' in operational
+    assert 'SOCIAL_OPTIONS = [' in operational
+    assert 'Capacidad de respuesta en salud' in operational
+    assert 'Determinantes sociales' in operational
+    assert 'unodc_tab(D, selected)' in operational
+    assert 'Financiación de planes humanitarios' not in operational
     assert '"Pobreza", "Seguridad alimentaria"' not in operational
     assert 'elif topic == "Pobreza":' not in operational
-    assert '"op_ops_ind"' in operational
-    assert '"op_ops_common"' in operational
+    assert 'key+"_ind"' in operational
+    assert 'key+"_common"' in operational
     assert '"Movilidad y desplazamiento"' in operational.split(
         'def amenazas_page(')[1].split('def _acnur_tab(')[0]
     assert "_movilidad_tab(D, selected)" in operational
     for label in ("Eventos de violencia", "Crisis evaluadas y acceso",
                   "Refugio y asilo", "Desplazamiento interno",
                   "Personas en necesidad", "Riesgo INFORM",
-                  "Salud y sociedad", "Seguridad alimentaria", "Respuesta"):
+                  "Capacidad de respuesta en salud", "Determinantes sociales",
+                  "Delitos y economías ilícitas", "Seguridad alimentaria", "Respuesta"):
         assert label in operational
     risk=(ROOT/"detalle_riesgo.py").read_text(encoding="utf-8")
     assert "def risk_page(" in risk and "def acaps_detail(" in risk
@@ -273,13 +281,41 @@ def main():
     assert "def perfil_page(" in operational and "profile_page(D, selected, names)" in operational
     nav=(ROOT/"observatorio_v6.py").read_text(encoding="utf-8")
     assert all(page in nav for page in PAGES)
+    assert "panorama_page(D,selected,names)" in nav
+    assert "Cómo interpretar los datos" in nav
+    # Cinco indicadores de magnitud relativa en el panorama, sin clasificar
+    # ausencia de observación como valores bajos.
+    from panorama_general import MAPS, monthly_frame, semaphore_levels
+    assert len(MAPS)==5
+    assert sum(k=="idu" for k,_,_,_ in MAPS)==1
+    assert sum(metric=="muertes_reportadas" for _,metric,_,_ in MAPS)==1
+    for kind,metric,_,_ in MAPS:
+        frame, period=monthly_frame(D,kind,metric)
+        assert frame["iso3"].nunique()==35
+        assert frame["valor"].dropna().ge(0).all()
+        assert period=="sin datos" or len(period)==7
+        _=semaphore_levels(frame)
+    from vista_unodc import SOURCES as UNODC_SOURCES
+    assert set(UNODC_SOURCES)=={
+        "Delitos sexuales","Trata de personas","Incautaciones de drogas"}
+    expected_unodc={
+        "unodc_cts":(125,30),"unodc_glotip":(28,28),
+        "unodc_seizures":(98,30)}
+    for key,(minimum_rows,minimum_countries) in expected_unodc.items():
+        tab=D[key]
+        assert len(tab)>=minimum_rows and tab["iso3"].nunique()>=minimum_countries
+        assert tab["tipo"].notna().all()
+        assert not tab.duplicated(["iso3","tipo"]).any()
+    assert "TRAFFICKING_TOTAL" in D["unodc_glotip"]["tipo"].unique()
+    assert "COCAINE" in D["unodc_seizures"]["tipo"].unique()
+    assert "SEXUAL_VIOLENCE" in D["unodc_cts"]["tipo"].unique()
     at=AppTest.from_file(str(APP),default_timeout=90)
     at.run()
     check(at,PAGES[0])
     for page in PAGES[1:]:
         at.sidebar.radio[0].set_value(page).run()
         check(at,page)
-    # Regresión: las tres páginas principales deben soportar países con cobertura limitada.
+    # Regresión: las cuatro páginas deben soportar países con cobertura limitada.
     at.sidebar.selectbox[0].set_value("Caribe").run()
     at.sidebar.selectbox[1].set_value("ATG").run()
     for page in PAGES:
