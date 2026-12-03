@@ -25,12 +25,12 @@ SOURCES = {
             "SEXUAL_ASSAULT": "Agresión sexual",
             "OTHER_SEXUAL": "Otros actos de violencia sexual",
         },
-        "unit": "Tasa por 100.000 habitantes",
+        "unit": "Tasa por 100,000 habitantes",
         "source": "UNODC · UN-CTS · corte septiembre 2026",
         "url": "https://data.unodc.org/",
         "introduction": (
             "Registros administrativos nacionales reportados a UNODC a través "
-            "del cuestionario UN-CTS. Se muestra la tasa publicada por 100.000 "
+            "del cuestionario UN-CTS. Se muestra la tasa publicada por 100,000 "
             "habitantes (sexo y edad total), por categoría de delito. "
             "No es una estimación de todos los casos ocurridos: el subregistro, "
             "la legislación y los procedimientos de denuncia cambian entre países. "
