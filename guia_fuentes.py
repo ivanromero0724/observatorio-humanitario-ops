@@ -47,7 +47,7 @@ FUENTES = {
             "Se integran tres conjuntos: **UN-CTS** (*United Nations Survey "
             "of Crime Trends and Operations of Criminal Justice Systems*), "
             "que aporta tasas registradas de violencia sexual, violación "
-            "y agresión sexual por 100.000 habitantes; "
+            "y agresión sexual por 100,000 habitantes; "
             "**GLOTIP**, *Global Report on Trafficking in Persons* "
             "(víctimas de trata identificadas por las autoridades); y "
             "**estadísticas de incautaciones**, expresadas en kilogramos "
