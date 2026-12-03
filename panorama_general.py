@@ -214,14 +214,14 @@ def _map(frame: pd.DataFrame, selected: set[str], breaks, chart_key: str,
 
 def panorama_page(D, selected, names=None):
     title("01 / PANORAMA GENERAL", "Panorama regional de eventos",
-          "Cinco mapas descriptivos del último mes con registros por indicador.")
+          "Cinco mapas para explorar la violencia y el desplazamiento interno en las Américas.")
     st.caption(
-        "Los eventos de violencia política y violencia contra civiles pueden "
-        "solaparse en la fuente; no se suman. Las muertes son estimaciones "
-        "asociadas a eventos. IDMC IDU cuenta eventos de desplazamiento, "
-        "**no personas desplazadas**; su cobertura es parcial. El último mes "
-        "de IDU se refiere al inicio registrado del evento y puede diferir "
-        "del mes de publicación de la actualización."
+        "Los registros de violencia política, manifestaciones y violencia contra "
+        "civiles proceden de **Armed Conflict Location & Event Data (ACLED)**. "
+        "Los eventos recientes de desplazamiento interno se obtienen de las "
+        "**Actualizaciones de Desplazamiento Interno (IDU)** del "
+        "**Centro de Monitoreo del Desplazamiento Interno (IDMC)**. "
+        "Cada mapa muestra las cifras nacionales del indicador seleccionado."
     )
     specs=[]
     for kind, metric, heading, source in MAPS:
@@ -236,7 +236,7 @@ def panorama_page(D, selected, names=None):
         (str(len(selected)), "PAÍSES EN EL ÁMBITO",
          "Subregión y país seleccionados"),
         ("5", "INDICADORES",
-         "Cuatro ACLED/HAPI y uno IDMC IDU"),
+         "Violencia política, manifestaciones y desplazamiento interno"),
     ])
     for i in range(0, len(specs), 2):
         cols = st.columns(2, gap="medium")
@@ -250,9 +250,3 @@ def panorama_page(D, selected, names=None):
                     _map(frame, selected, breaks,
                          chart_key=f"panorama_{kind}_{metric}", unit=unit)
                     _scale_legend(frame, unit)
-    st.caption(
-        "Referencia temporal: el último mes publicado se identifica por indicador. "
-        "Los cinco mapas pueden corresponder a meses distintos. "
-        "Los países con información faltante no se clasifican como valores bajos. "
-        "Fuente: OCHA HDX HAPI/ACLED; IDMC Internal Displacement Updates."
-    )
