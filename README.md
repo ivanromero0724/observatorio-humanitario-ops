@@ -1,6 +1,6 @@
 # Observatorio Regional de Amenazas y Vulnerabilidad Humanitaria — OPS/OMS
 
-Proyecto de información humanitaria en la Región de las Américas. **Ya existe un prototipo de dashboard en Streamlit** y sus pruebas automáticas, pero la aplicación todavía debe desplegarse en Streamlit Cloud. No existe un índice oficial OPS de prioridades: las categorías y umbrales necesitan validación con el equipo técnico.
+Proyecto de información humanitaria en la Región de las Américas. **El prototipo de dashboard utiliza Streamlit** y dispone de pruebas automáticas; la actualización de cualquier despliegue depende de su conexión con la rama `main`. No existe un índice oficial OPS de prioridades: las categorías y umbrales necesitan validación con el equipo técnico.
 
 ## Observatorio humanitario — propuesta OPS, Mauricio y taxonomía de Laura
 
@@ -10,11 +10,28 @@ contextualizar su vulnerabilidad e identificar consecuencias documentadas sobre
 personas y servicios. **No es un monitor de brotes ni de El Niño.**
 
 **Interfaz activa:** [`app.py`](app.py) → [`observatorio_v6.py`](observatorio_v6.py).
-Las tres páginas principales utilizan solo indicadores con información integrada:
+Las cuatro secciones principales utilizan indicadores con información integrada:
 
-1. **Amenazas y eventos:** violencia agregada (HAPI/ACLED), **ACLED Conflict Index 2025** con clasificación mundial, ranking y cuatro dimensiones, crisis y acceso (ACAPS), seguridad del personal humanitario (AWSD) y **Movilidad y desplazamiento** como subtema con ACNUR/HAPI, IDMC GIDD/IDU y OIM DTM.
-2. **Vulnerabilidad y respuesta:** personas en necesidad (PiN intersectorial y sectorial OCHA/HAPI), **Salud y sociedad** con indicadores OPS y **la incidencia de pobreza multidimensional de OPHI MPI/HAPI** (porcentaje con fecha propia y opción de año común), sin una pestaña de pobreza duplicada, inseguridad alimentaria IPC, presencia 3W y financiación FTS.
-3. **Perfiles por país:** resumen de eventos, crisis, movilidad, indicadores de capacidad sanitaria y reportes ReliefWeb.
+1. **Panorama general:** cinco mapas mensuales de magnitud relativa (semáforo descriptivo): violencia política, fallecimientos asociados, violencia contra civiles, manifestaciones y desplazamiento reciente IDMC IDU.
+2. **Amenazas y eventos:** violencia agregada (HAPI/ACLED), **ACLED Conflict Index 2025**, crisis/acceso (ACAPS), seguridad del personal humanitario (AWSD), movilidad/IDMC/ACNUR/OIM y **Delitos y economías ilícitas** (UNODC: delitos sexuales, trata de personas e incautaciones de drogas).
+3. **Vulnerabilidad y respuesta:** INFORM; **Capacidad de respuesta en salud** (médicos, enfermería, camas, DTP3, SRP1); **Determinantes sociales** (Gini, escolaridad, incidencia de pobreza multidimensional OPHI MPI/HAPI, mortalidad por homicidios); personas en necesidad (PiN), seguridad alimentaria y **presencia sectorial 3W**. Se retiró de la vista el panel de financiación FTS.
+4. **Perfiles por país:** resumen de eventos, crisis, movilidad, indicadores de capacidad sanitaria y reportes ReliefWeb.
+
+### Cómo interpretar las visualizaciones
+
+Los colores verde, amarillo y rojo del **Panorama general** son **terciles relativos de la magnitud reportada** en cada indicador y en su último mes disponible entre los países con datos; **no indican ausencia de peligro ni clasificación de riesgo o prioridad OPS**. Gris significa que no existe un registro comparable en el mes/ámbito (no equivale a valor cero). Los cortes y periodos pueden ser distintos entre mapas. Son recuentos absolutos, no tasas ajustadas por población.
+
+Los **eventos ACLED** no son personas afectadas; sus muertes son estimaciones vinculadas a incidentes. Los **eventos recientes IDMC IDU** no son personas desplazadas y su cobertura es parcial. **INFORM Risk** es riesgo humanitario multiamenaza, distinto del **ACLED Conflict Index**, que clasifica violencia política por letalidad, difusión geográfica, peligro para civiles y fragmentación de actores armados. La edición ACLED disponible abarca **1-dic-2024 a 28-nov-2025**.
+
+Las tablas **UNODC** son snapshots derivados de los tres Excel suministrados, limitados al **último registro por país y categoría**, conservando el año propio de cada país. No se comparan como series sincronizadas. Los indicadores y unidades son:
+
+| Fuente | Tema | Medición | Archivo derivado | Cobertura |
+|---|---|---|---|---|
+| UNODC UN-CTS (extracción 28-sep-2026) | Violencia sexual, violación, agresión sexual, otros actos | Tasas de delitos registrados por 100.000 habitantes; sexo/edad total | `data/observaciones/unodc_cts_violencia_sexual_ultimo.csv` | 125 filas país-tipo, 34 países |
+| UNODC GLOTIP (extracción 28-oct-2025) | Víctimas de trata detectadas por las autoridades | Número de víctimas detectadas; no prevalencia total ni tráfico de migrantes | `data/observaciones/unodc_glotip_trata_ultimo.csv` | 28 países |
+| UNODC Drug seizures (2015–2024) | Clorhidrato de cocaína, hierba de cannabis, heroína, metanfetamina | Kilogramos incautados de la sustancia seleccionada, **sin sumar grupos solapados** | `data/observaciones/unodc_incautaciones_drogas_ultimo.csv` | 98 filas país-sustancia, 30 países |
+
+Los datos de delitos dependen de la denuncia y del registro nacional; las víctimas de trata dependen de la detección institucional; los kilogramos incautados reflejan también esfuerzos de control y reporte, no consumo ni prevalencia. Países sin registros no se sustituyen por cero. Los periodos entre países son heterogéneos. Fuente: [UNODC Data Portal](https://data.unodc.org/) y [ACLED Conflict Index](https://acleddata.com/general-guide/about-conflict-index).
 
 Las categorías aún sin datos integrados (crimen organizado, minería ilegal, ataques a salud y servicios esenciales afectados) no aparecen como filtros ni paneles vacíos; permanecen solo en documentación técnica para futura ampliación.
 
