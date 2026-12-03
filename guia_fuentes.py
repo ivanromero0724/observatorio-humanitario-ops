@@ -44,9 +44,10 @@ FUENTES = {
             "UNODC",
             "United Nations Office on Drugs and Crime — Oficina de las "
             "Naciones Unidas contra la Droga y el Delito",
-            "Se integran tres conjuntos: **UN-CTS**, encuesta de tendencias "
-            "delictivas y sistemas de justicia penal (tasas de violencia "
-            "sexual, violación y agresión sexual por 100.000 habitantes); "
+            "Se integran tres conjuntos: **UN-CTS** (*United Nations Survey "
+            "of Crime Trends and Operations of Criminal Justice Systems*), "
+            "que aporta tasas registradas de violencia sexual, violación "
+            "y agresión sexual por 100.000 habitantes; "
             "**GLOTIP**, *Global Report on Trafficking in Persons* "
             "(víctimas de trata identificadas por las autoridades); y "
             "**estadísticas de incautaciones**, expresadas en kilogramos "
@@ -180,8 +181,10 @@ def guia_fuentes():
         st.markdown(
             "Esta guía presenta las **organizaciones y bases de datos** "
             "que sustentan las visualizaciones del Observatorio. "
-            "Selecciona un tema para conocer qué significa cada sigla "
-            "y qué información aporta al análisis regional."
+            "Selecciona un tema para conocer qué significa cada sigla, "
+            "qué mide y dónde consultar su fuente original. Algunas "
+            "bases se distribuyen mediante **OCHA HAPI**, que reúne "
+            "indicadores elaborados por distintas instituciones."
         )
         tabs = st.tabs(list(FUENTES))
         for tab, (_, items) in zip(tabs, FUENTES.items()):
