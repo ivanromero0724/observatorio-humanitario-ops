@@ -1,7 +1,7 @@
 """Panorama mensual con cinco mapas de magnitud relativa en las Américas.
 
-Los colores son terciles descriptivos por indicador y periodo, nunca
-alertas, riesgos nacionales, tasas per cápita o prioridades OPS.
+Los colores interpolan el rango porcentual del valor reportado entre países
+con registros para cada indicador y mes. No son niveles oficiales de alerta.
 """
 from __future__ import annotations
 
@@ -19,7 +19,8 @@ from ui_ops import geography
 from estilo_coe import BORDER, TEXT, FONT
 from tarjetas_resumen import metric_strip
 
-COLORS = {"Baja": "#59A985", "Media": "#ECC56A", "Alta": "#D96B62"}
+# Gradiente continuo de rangos relativos: verde → ámbar → rojo.
+RAMP = ("#54A98B", "#E9BF66", "#D66C62")
 H = 435
 
 MAPS = [
@@ -60,30 +61,59 @@ def monthly_frame(D, kind, metric):
     return countries.merge(current, on="iso3", how="left"), last
 
 
-def semaphore_levels(frame: pd.DataFrame):
-    """Terciles calculados sobre todos los países con registros del mes."""
-    values = pd.to_numeric(frame["valor"], errors="coerce").dropna()
-    values = values[values.ge(0)]
-    if values.empty:
-        return None, None
-    q1, q2 = values.quantile([1/3, 2/3]).tolist()
-    return float(q1), float(q2)
+def relative_scores(frame: pd.DataFrame) -> dict[str, float]:
+    """Rango porcentual nacional; empates comparten color.
+
+    La transformación es relativa a los países con observaciones en el
+    último mes del indicador, no al número absoluto ni a la selección UI.
+    Valores ausentes y negativos no forman parte del cálculo.
+    """
+    observed = frame[["iso3", "valor"]].copy()
+    observed["valor"] = pd.to_numeric(observed["valor"], errors="coerce")
+    observed = observed[observed["valor"].notna() & observed["valor"].ge(0)]
+    if observed.empty:
+        return {}
+    if observed["valor"].nunique() == 1:
+        scores = pd.Series(0.5, index=observed.index)
+    else:
+        ranks = observed["valor"].rank(method="average")
+        scores = (ranks - 1) / (len(observed) - 1)
+    return dict(zip(observed["iso3"], scores.astype(float)))
 
 
-def _level(value, thresholds):
-    if pd.isna(value) or thresholds == (None, None):
-        return None
-    q1, q2 = thresholds
-    if q1 == q2 and float(value) == q1:
-        return "Media"
-    if value <= q1:
-        return "Baja"
-    if value <= q2:
-        return "Media"
-    return "Alta"
+def _interpolate_color(score: float | None) -> str:
+    """Interpolación RGB continua en una rampa verde/ámbar/roja."""
+    if score is None or pd.isna(score):
+        return NODATA
+    score = max(0.0, min(1.0, float(score)))
+    i, t = (0, score * 2) if score <= 0.5 else (1, (score - 0.5) * 2)
+    lo = tuple(int(RAMP[i][j:j+2], 16) for j in (1, 3, 5))
+    hi = tuple(int(RAMP[i+1][j:j+2], 16) for j in (1, 3, 5))
+    rgb = [round(x + (y - x) * t) for x, y in zip(lo, hi)]
+    return "#" + "".join(f"{value:02X}" for value in rgb)
 
 
-def _map(frame: pd.DataFrame, selected: set[str], thresholds, chart_key: str):
+def _scale_legend():
+    """Una leyenda limpia para todo el conjunto, sin emojis ni cortes visibles."""
+    start, mid, end = RAMP
+    st.markdown(
+        '<div style="display:flex;align-items:center;flex-wrap:wrap;'
+        'column-gap:12px;row-gap:6px;margin:6px 0 17px;'
+        'font-size:12px;color:#5C7284">'
+        '<span>Menor valor</span>'
+        f'<span style="width:220px;max-width:45vw;height:9px;border-radius:10px;'
+        f'background:linear-gradient(to right,{start} 0%,'
+        f'{mid} 50%,{end} 100%)"></span>'
+        '<span>Mayor valor</span>'
+        f'<span style="width:11px;height:11px;border-radius:2px;'
+        f'background:{NODATA};border:1px solid #B9C5D0"></span>'
+        '<span>Sin dato</span>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def _map(frame: pd.DataFrame, selected: set[str], scores, chart_key: str):
     geo = geography()
     if geo is None or geo.empty:
         st.info("No se dispone de geometría nacional.")
@@ -94,8 +124,8 @@ def _map(frame: pd.DataFrame, selected: set[str], thresholds, chart_key: str):
     fig = go.Figure()
     for _, row in geo.iterrows():
         val = row["valor"]
-        level = _level(val, thresholds)
-        color = COLORS.get(level, NODATA)
+        score = scores.get(row["ISO_CC"])
+        color = _interpolate_color(score)
         name = row["pais"] if pd.notna(row["pais"]) else row["COUNTRY"]
         label = f"{float(val):,.0f}" if pd.notna(val) else "Sin dato reportado"
         coords_x, coords_y = [], []
@@ -105,8 +135,7 @@ def _map(frame: pd.DataFrame, selected: set[str], thresholds, chart_key: str):
             coords_y.extend(list(y)+[None])
         if not coords_x:
             continue
-        tip = (f"<b>{html.escape(str(name))}</b><br>Valor: {label}"
-               + (f"<br>Magnitud relativa: {level}" if level else ""))
+        tip = f"<b>{html.escape(str(name))}</b><br>Valor: {label}"
         fig.add_trace(go.Scatter(
             x=coords_x, y=coords_y, mode="lines", fill="toself",
             fillcolor=color, line=dict(color="#FFFFFF", width=.7),
@@ -129,28 +158,9 @@ def _map(frame: pd.DataFrame, selected: set[str], thresholds, chart_key: str):
                     config={"displayModeBar": False, "scrollZoom": False})
 
 
-def _legend(thresholds):
-    if thresholds == (None, None):
-        return "Gris: sin observaciones disponibles en el último mes publicado."
-    a,b=thresholds
-    if a==b:
-        desc="Terciles coincidentes; varias clases pueden estar vacías."
-    else:
-        desc=f"Cortes: {a:,.1f} y {b:,.1f}."
-    return ("🟢 Menor magnitud · 🟡 Intermedia · 🔴 Mayor magnitud · "
-            "Gris: sin dato. " + desc)
-
-
 def panorama_page(D, selected, names=None):
     title("01 / PANORAMA GENERAL", "Panorama regional de eventos",
           "Cinco mapas descriptivos del último mes con registros por indicador.")
-    st.info(
-        "Semáforo **comparativo**, no clasificación de riesgo: rojo representa "
-        "los valores más altos del indicador y mes, amarillo valores intermedios "
-        "y verde valores más bajos; gris significa que no hay observación. "
-        "Los cortes se calculan para los países con registros en las Américas. "
-        "Son recuentos absolutos, no tasas por población."
-    )
     st.caption(
         "Los eventos de violencia política y violencia contra civiles pueden "
         "solaparse en la fuente; no se suman. Las muertes son estimaciones "
@@ -162,10 +172,10 @@ def panorama_page(D, selected, names=None):
     specs=[]
     for kind, metric, heading, source in MAPS:
         frame, last = monthly_frame(D, kind, metric)
-        thresholds = semaphore_levels(frame)
+        scores = relative_scores(frame)
         within = frame[frame["iso3"].isin(selected)]
         count = int(within["valor"].notna().sum())
-        specs.append((kind,metric,heading,source,frame,last,thresholds,count,within))
+        specs.append((kind,metric,heading,source,frame,last,scores,count,within))
     metric_strip([
         (str(sum(s[7] > 0 for s in specs)), "MAPAS CON DATOS",
          "De cinco indicadores mensuales"),
@@ -174,17 +184,17 @@ def panorama_page(D, selected, names=None):
         ("5", "INDICADORES",
          "Cuatro ACLED/HAPI y uno IDMC IDU"),
     ])
+    _scale_legend()
     for i in range(0, len(specs), 2):
         cols = st.columns(2, gap="medium")
         for col, item in zip(cols, specs[i:i+2]):
-            kind,metric,heading,source,frame,last,thresholds,count,within=item
+            kind,metric,heading,source,frame,last,scores,count,within=item
             with col:
                 with card(heading,
                           f"Último mes con registros: {last} · {count}/{len(selected)} países",
                           source, height=H):
-                    _map(frame, selected, thresholds,
+                    _map(frame, selected, scores,
                          chart_key=f"panorama_{kind}_{metric}")
-                    st.caption(_legend(thresholds))
     st.caption(
         "Referencia temporal: el último mes publicado se identifica por indicador. "
         "Los cinco mapas pueden corresponder a meses distintos. "
