@@ -285,7 +285,25 @@ def main():
     assert "Cómo interpretar los datos" in nav
     # Cinco indicadores de magnitud relativa en el panorama, sin clasificar
     # ausencia de observación como valores bajos.
-    from panorama_general import MAPS, monthly_frame, semaphore_levels
+    from panorama_general import (
+        MAPS, monthly_frame, relative_scores, _interpolate_color, _scale_legend
+    )
+    panorama=(ROOT/"panorama_general.py").read_text(encoding="utf-8")
+    assert "Semáforo **comparativo**" not in panorama
+    assert "🟢" not in panorama and "Cortes:" not in panorama
+    assert "linear-gradient(to right" in panorama
+    assert "def _scale_legend(" in panorama
+    assert _interpolate_color(None) != _interpolate_color(0)
+    assert _interpolate_color(0) != _interpolate_color(1)
+    # Empates deben tener el mismo color; sin datos no hay score.
+    demo=pd.DataFrame({"iso3":["A","B","C","D"],
+                       "valor":[0,0,10,float("nan")]})
+    demo_scores=relative_scores(demo)
+    assert demo_scores["A"] == demo_scores["B"]
+    assert "D" not in demo_scores
+    assert all(0 <= p <= 1 for p in demo_scores.values())
+    mono=relative_scores(pd.DataFrame({"iso3":["A","B"],"valor":[2,2]}))
+    assert mono == {"A":0.5,"B":0.5}
     assert len(MAPS)==5
     assert sum(k=="idu" for k,_,_,_ in MAPS)==1
     assert sum(metric=="muertes_reportadas" for _,metric,_,_ in MAPS)==1
@@ -294,7 +312,10 @@ def main():
         assert frame["iso3"].nunique()==35
         assert frame["valor"].dropna().ge(0).all()
         assert period=="sin datos" or len(period)==7
-        _=semaphore_levels(frame)
+        scores=relative_scores(frame)
+        assert all(0 <= p <= 1 for p in scores.values())
+        assert set(scores) <= set(frame["iso3"])
+        assert all(_interpolate_color(p).startswith("#") for p in scores.values())
     from vista_unodc import SOURCES as UNODC_SOURCES
     assert set(UNODC_SOURCES)=={
         "Delitos sexuales","Trata de personas","Incautaciones de drogas"}
