@@ -17,6 +17,21 @@ Las cuatro secciones principales utilizan indicadores con información integrada
 3. **Vulnerabilidad y respuesta:** INFORM; **Capacidad de respuesta en salud** (médicos, enfermería, camas, DTP3, SRP1); **Determinantes sociales** (Gini, escolaridad, incidencia de pobreza multidimensional OPHI MPI/HAPI, mortalidad por homicidios); personas en necesidad (PiN), seguridad alimentaria y **presencia sectorial 3W**. Se retiró de la vista el panel de financiación FTS.
 4. **Perfiles por país:** resumen de eventos, crisis, movilidad, indicadores de capacidad sanitaria y reportes ReliefWeb.
 
+### Guía de fuentes disponible en la interfaz
+
+En la parte superior de las cuatro secciones está el desplegable
+**«Fuentes de información: siglas, indicadores y alcance»**, que sustituye
+la nota genérica de interpretación por una guía temática consultable.
+Explica el significado de cada denominación, qué indicadores aporta al
+Observatorio y enlaza a su fuente original. Agrupa 15 fuentes/conjuntos
+en cuatro pestañas: **Violencia y seguridad**, **Movilidad y desplazamiento**,
+**Riesgo, salud y sociedad** y **Necesidades y respuesta**.
+
+La guía diferencia los **productores de datos** (por ejemplo ACLED, IDMC,
+ACAPS, OPS, ACNUR u OPHI) de **OCHA HDX/HAPI**, que actúa como plataforma
+de acceso y distribución de conjuntos estandarizados. Su contenido se
+mantiene en [`guia_fuentes.py`](guia_fuentes.py).
+
 ### Cómo interpretar las visualizaciones
 
 El **Panorama general** utiliza una clasificación **discreta en cuatro colores**: verde exclusivamente para **0** eventos/muertes registrados, y **terciles de valores positivos** en amarillo (bajo), naranja (medio) y rojo (alto). El gris se reserva para países sin dato (nunca se interpreta como cero). Los valores positivos iguales no se separan; con muchos empates puede quedar algún tercil sin observaciones. **Cada mapa tiene una leyenda compacta, alineada a la izquierda**, con barras de 38 px iguales para todas las categorías: «Sin dato» en gris a la izquierda, seguido de «Cero» en verde y los tres terciles positivos. Se omite el título «Escala regional» y se conserva únicamente «Eventos» o «Muertes» según el indicador; los rangos muestran los valores mínimo–máximo realmente registrados por clase. Al pasar el cursor por el área o borde de un país se muestra su nombre, cifra exacta y categoría, o «Sin dato» si no hay observación. Los umbrales se calculan sobre todos los países de las Américas con observaciones para el indicador y mes, aunque se filtre una subregión. La clasificación es descriptiva y no representa niveles de riesgo o prioridad OPS. Los meses pueden diferir entre mapas. Son recuentos absolutos, no tasas ajustadas por población.
@@ -67,7 +82,7 @@ streamlit run app.py
 3. Presionar **Deploy**. No es necesario cargar los secretos HAPI/DTM en Streamlit: la app consume las **tablas derivadas y verificadas** publicadas por GitHub Actions, no consulta directamente las API protegidas.
 4. Revisar la URL asignada y los permisos de visibilidad antes de compartir la aplicación con OPS. El repositorio es público y este despliegue es exploratorio.
 
-El job de [CI del dashboard](.github/workflows/dashboard_ci.yml) prueba las **tres páginas principales**. El job [revisión visual](.github/workflows/revisar_diseno.yml) abre Chromium a 1440 px, comprueba alturas de paneles lado a lado y publica capturas para inspección.
+El job de [CI del dashboard](.github/workflows/dashboard_ci.yml) prueba las **cuatro secciones principales**. El job [revisión visual](.github/workflows/revisar_diseno.yml) abre Chromium a 1440 px, comprueba alturas de paneles lado a lado y publica capturas para inspección.
 
 ## Piloto ampliado a toda la Región de las Américas — 5 de noviembre de 2026
 
