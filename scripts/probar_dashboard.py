@@ -329,6 +329,11 @@ def main():
     assert _month_label("2025-01")=="Enero 2025"
     assert _month_label("sin datos")=="sin datos"
     panorama=(ROOT/"panorama_general.py").read_text(encoding="utf-8")
+    assert 'Monitoreo mensual · {_month_label(last)}' in panorama
+    assert 'países con datos' in panorama
+    assert 'Último mes con registros:' not in panorama
+    assert 'last = str(sub["periodo"].max())' in panorama
+    assert 'Monitoreo mensual de violencia y desplazamiento interno' in panorama
     assert "Semáforo **comparativo**" not in panorama
     assert "Los eventos de violencia política y violencia contra civiles pueden" not in panorama
     assert "Los cinco mapas pueden corresponder a meses distintos" not in panorama
