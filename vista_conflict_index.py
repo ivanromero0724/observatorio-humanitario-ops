@@ -154,6 +154,22 @@ def acled_conflict_tab(D: dict, selected: set[str]) -> None:
         info_missing("clasificación ACLED Conflict Index 2025 para estos países")
         return
 
+    st.markdown(
+        "**¿Qué es el Índice de conflicto de ACLED?** Es una clasificación "
+        "mundial de la intensidad y extensión de la violencia política. "
+        "Combina cuatro dimensiones: **letalidad** (muertes reportadas), "
+        "**difusión territorial** (extensión de la violencia), "
+        "**peligro para civiles** (violencia dirigida contra civiles) "
+        "y **fragmentación** (grupos armados activos). Los niveles "
+        "Extremo, Alto, Turbulento y Bajo/inactivo son clasificaciones "
+        "de ACLED, no un índice de vulnerabilidad sanitaria."
+    )
+    st.caption(
+        "Fuente y metodología: ACLED Conflict Index, edición diciembre 2025 "
+        "(1 dic. 2024–28 nov. 2025). "
+        "https://acleddata.com/general-guide/about-conflict-index "
+        "· Las cuatro dimensiones tienen unidades distintas."
+    )
     counts = frame["nivel_indice"].value_counts().to_dict()
     metric_strip([
         (fmt(counts.get(key, 0)), f"CONFLICTO {label.upper()}",
