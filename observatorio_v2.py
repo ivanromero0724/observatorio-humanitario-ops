@@ -78,6 +78,9 @@ SOURCES={
     "idu":"data/observaciones/idmc_idu_pais_mes.csv",
     "awsd_types":"data/observaciones/awsd_tipos_pais_anio.csv",
     "acled_conflict_index":"data/observaciones/acled_conflict_index_2025.csv",
+    "unodc_cts":"data/observaciones/unodc_cts_violencia_sexual_ultimo.csv",
+    "unodc_glotip":"data/observaciones/unodc_glotip_trata_ultimo.csv",
+    "unodc_seizures":"data/observaciones/unodc_incautaciones_drogas_ultimo.csv",
 }
 META={
     "acaps":"docs/fase2/acaps_actualizacion.json",
@@ -172,6 +175,9 @@ def _load_all(file_signature:tuple)->dict:
             elif key=="dtm":
                 df["personas_idp_reportadas"]=pd.to_numeric(
                     df["personas_idp_reportadas"],errors="coerce")
+            elif key in ("unodc_cts","unodc_glotip","unodc_seizures"):
+                df["anio"]=pd.to_numeric(df["anio"],errors="coerce")
+                df["valor"]=pd.to_numeric(df["valor"],errors="coerce")
             elif key=="acled_conflict_index":
                 for col in ("anio","ranking_global","ranking_letalidad",
                             "ranking_difusion","ranking_peligro_civiles",
