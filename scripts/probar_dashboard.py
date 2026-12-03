@@ -284,7 +284,10 @@ def main():
     assert "panorama_page(D,selected,names)" in nav
     assert "from guia_fuentes import guia_fuentes" in nav
     assert "    guia_fuentes()" in nav
+    assert "    quality_footer(D,selected)" not in nav
+    assert "from observatorio_v5 import quality_footer" not in nav
     assert "Cómo interpretar los datos y las fuentes del Observatorio" not in nav
+    assert "Fuentes, alcance y limitaciones de los datos" not in nav
     from guia_fuentes import FUENTES
     assert list(FUENTES)==[
         "Violencia y seguridad", "Movilidad y desplazamiento",
@@ -312,6 +315,11 @@ def main():
     )
     panorama=(ROOT/"panorama_general.py").read_text(encoding="utf-8")
     assert "Semáforo **comparativo**" not in panorama
+    assert "Los eventos de violencia política y violencia contra civiles pueden" not in panorama
+    assert "Los cinco mapas pueden corresponder a meses distintos" not in panorama
+    assert "Armed Conflict Location & Event Data (ACLED)" in panorama
+    assert "Centro de Monitoreo del Desplazamiento Interno (IDMC)" in panorama
+    assert "Desplazamiento interno · eventos recientes" in panorama
     assert "🟢" not in panorama and "Cortes:" not in panorama
     assert "linear-gradient" not in panorama
     assert "def _scale_legend(" in panorama
