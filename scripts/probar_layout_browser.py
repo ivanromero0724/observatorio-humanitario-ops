@@ -408,24 +408,15 @@ def main():
         print("CENTRADO_GRAFICOS",chart_positions,flush=True)
         if chart_positions and any(abs(x["arriba"]-x["abajo"])>12 for x in chart_positions):
             raise AssertionError(f"Gráfico descentrado verticalmente: {chart_positions}")
-        # La tabla de fuentes del desplegable usa EXACTAMENTE el mismo
-        # componente que las tablas de la cuadrícula y debe cerrar la última fila.
-        footer=page.get_by_text("Fuentes, alcance y limitaciones de los datos",
-                                exact=True).first
-        footer.click(timeout=25000)
-        footer_table=page.locator('[data-testid="stExpander"] .ops-data-table').first
-        footer_table.wait_for(timeout=25000)
-        footer_style=footer_table.evaluate("""
-            t=>({header:getComputedStyle(t.querySelector('thead th')).backgroundColor,
-                 bottom:getComputedStyle(t.querySelector(
-                   'tbody tr:last-child td')).borderBottomWidth,
-                 rows:t.querySelectorAll('tbody tr').length})
-        """)
-        if footer_style["bottom"]!="1px" or footer_style["rows"]<5:
-            raise AssertionError(f"Pie de fuentes sin fila inferior: {footer_style}")
-        if footer_style["header"]!=style["header_color"]:
-            raise AssertionError(f"Tablas con diferentes colores: {footer_style} vs {style}")
-        print("TABLAS_UNIFICADAS",footer_style,flush=True)
+        # La guía superior reemplaza el antiguo pie de fuentes y limitaciones.
+        guide = page.get_by_text(
+            "Fuentes de información: siglas, indicadores y alcance", exact=True
+        ).first
+        guide.wait_for(timeout=25000)
+        if page.get_by_text("Fuentes, alcance y limitaciones de los datos",
+                            exact=True).count():
+            raise AssertionError("La guía de fuentes se está duplicando en el pie")
+        print("GUIA_FUENTES_UNICA", flush=True)
         browser.close()
     (OUTPUT/"resultado.json").write_text(json.dumps(results,indent=2),encoding="utf-8")
     print("OK: todas las parejas de paneles están alineadas en navegador real")
