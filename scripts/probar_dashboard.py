@@ -286,32 +286,35 @@ def main():
     # Cinco indicadores de magnitud relativa en el panorama, sin clasificar
     # ausencia de observación como valores bajos.
     from panorama_general import (
-        MAPS, monthly_frame, relative_scores, _interpolate_color,
-        _scale_legend, _legend_values
+        MAPS, monthly_frame, _tercile_breaks, _classify,
+        _scale_legend, _class_ranges, CLASSES
     )
     panorama=(ROOT/"panorama_general.py").read_text(encoding="utf-8")
     assert "Semáforo **comparativo**" not in panorama
     assert "🟢" not in panorama and "Cortes:" not in panorama
-    assert "linear-gradient(to right" in panorama
+    assert "linear-gradient" not in panorama
     assert "def _scale_legend(" in panorama
     assert "    _scale_legend()" not in panorama
     assert '_scale_legend(frame, "muertes reportadas"' in panorama
     assert 'else "eventos")' in panorama
-    assert "Mín. " in panorama and "Mediana " in panorama and "Máx. " in panorama
-    # Verificar valores numéricos reales en cada leyenda individual.
-    assert _legend_values(pd.DataFrame({"valor":[1,4,17,float("nan")]})) == (1.0,4.0,17.0)
-    assert _legend_values(pd.DataFrame({"valor":[float("nan")]})) is None
-    assert _interpolate_color(None) != _interpolate_color(0)
-    assert _interpolate_color(0) != _interpolate_color(1)
-    # Empates deben tener el mismo color; sin datos no hay score.
-    demo=pd.DataFrame({"iso3":["A","B","C","D"],
-                       "valor":[0,0,10,float("nan")]})
-    demo_scores=relative_scores(demo)
-    assert demo_scores["A"] == demo_scores["B"]
-    assert "D" not in demo_scores
-    assert all(0 <= p <= 1 for p in demo_scores.values())
-    mono=relative_scores(pd.DataFrame({"iso3":["A","B"],"valor":[2,2]}))
-    assert mono == {"A":0.5,"B":0.5}
+    assert "Escala regional" in panorama and "terciles" in panorama
+    assert set(CLASSES)=={"Baja","Media","Alta"}
+    assert len(set(CLASSES.values()))==3
+    demo=pd.DataFrame({"iso3":["A","B","C","D","E","F","G"],
+                       "valor":[0,0,1,2,3,4,float("nan")]})
+    breaks=_tercile_breaks(demo)
+    assert breaks is not None
+    assert _classify(0,breaks) == "Baja"
+    assert _classify(4,breaks) == "Alta"
+    assert _classify(float("nan"),breaks) is None
+    assert _classify(-1,breaks) is None
+    ranges=_class_ranges(demo)
+    assert ranges[0][0]=="Baja" and ranges[-1][0]=="Alta"
+    assert ranges[0][1]==0.0 and ranges[-1][2]==4.0
+    assert _class_ranges(pd.DataFrame({"valor":[float("nan")]})) == []
+    tied=pd.DataFrame({"valor":[0,0,0,0,0,3,3,5]})
+    assert _classify(0,_tercile_breaks(tied))==_classify(0,_tercile_breaks(tied))
+    assert all(label in CLASSES for label,_,_ in _class_ranges(tied))
     assert len(MAPS)==5
     assert sum(k=="idu" for k,_,_,_ in MAPS)==1
     assert sum(metric=="muertes_reportadas" for _,metric,_,_ in MAPS)==1
@@ -320,10 +323,13 @@ def main():
         assert frame["iso3"].nunique()==35
         assert frame["valor"].dropna().ge(0).all()
         assert period=="sin datos" or len(period)==7
-        scores=relative_scores(frame)
-        assert all(0 <= p <= 1 for p in scores.values())
-        assert set(scores) <= set(frame["iso3"])
-        assert all(_interpolate_color(p).startswith("#") for p in scores.values())
+        breaks=_tercile_breaks(frame)
+        ranges=_class_ranges(frame)
+        assert all(label in CLASSES and minimum<=maximum
+                   for label,minimum,maximum in ranges)
+        if breaks is not None:
+            labels=[_classify(x,breaks) for x in frame["valor"].dropna()]
+            assert all(label in CLASSES for label in labels)
     from vista_unodc import SOURCES as UNODC_SOURCES
     assert set(UNODC_SOURCES)=={
         "Delitos sexuales","Trata de personas","Incautaciones de drogas"}
