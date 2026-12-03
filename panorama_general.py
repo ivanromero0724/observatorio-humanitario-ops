@@ -120,17 +120,14 @@ def _format_number(value: float) -> str:
 
 
 def _scale_legend(frame: pd.DataFrame, unit: str):
-    """Leyenda pequeña a la izquierda: cero y rangos de tres terciles positivos."""
+    """Cinco muestras iguales alineadas a la izquierda, con Sin dato primero."""
     ranges = _class_ranges(frame)
     if not ranges:
         st.caption("Sin valores reportados para construir la escala de este mapa.")
         return
-    blocks = []
-    for label, minimum, maximum in ranges:
-        values = (_format_number(minimum) if minimum == maximum
-                  else f"{_format_number(minimum)}–{_format_number(maximum)}")
-        color = CLASSES[label]
-        blocks.append(
+
+    def block(label: str, color: str, values: str) -> str:
+        return (
             '<div style="flex:0 0 76px;width:76px;min-width:0;text-align:left">'
             f'<div style="width:38px;height:8px;background:{color};'
             'border-radius:2px"></div>'
@@ -138,23 +135,39 @@ def _scale_legend(frame: pd.DataFrame, unit: str):
             f'<div style="font-variant-numeric:tabular-nums">{values}</div>'
             '</div>'
         )
+
+    # Misma longitud, altura y posición de las barras de color.
+    blocks = [block("Sin dato", NODATA, "—")]
+    for label, minimum, maximum in ranges:
+        values = (_format_number(minimum) if minimum == maximum
+                  else f"{_format_number(minimum)}–{_format_number(maximum)}")
+        blocks.append(block(label, CLASSES[label], values))
     st.markdown(
         '<div style="margin:5px 0 9px;font-size:11px;color:#5C7284;'
-        'max-width:340px;text-align:left">'
+        'max-width:430px;text-align:left">'
         f'<div style="font-weight:600;margin-bottom:6px">'
-        f'Escala regional · {html.escape(unit)}</div>'
+        f'{html.escape(unit)}</div>'
         '<div style="display:flex;justify-content:flex-start;gap:6px;'
-        'flex-wrap:wrap;max-width:340px">'
-        + "".join(blocks) + '</div>'
-        '<div style="display:flex;align-items:center;gap:5px;margin-top:8px">'
-        f'<span style="width:10px;height:10px;background:{NODATA};'
-        'border:1px solid #B9C5D0;border-radius:2px"></span>'
-        '<span>Sin dato</span></div></div>',
+        'flex-wrap:wrap;max-width:430px">'
+        + "".join(blocks) + '</div></div>',
         unsafe_allow_html=True,
     )
 
 
-def _map(frame: pd.DataFrame, selected: set[str], breaks, chart_key: str):
+def _country_tooltip(name: str, value: float, unit: str, level: str | None) -> str:
+    """Nombre y cifra real al pasar el cursor sobre el país o su borde."""
+    name = html.escape(str(name))
+    if pd.isna(value):
+        return f"<b>{name}</b><br>{html.escape(unit)}: Sin dato"
+    label = _format_number(float(value))
+    tip = f"<b>{name}</b><br>{html.escape(unit)}: {label}"
+    if level is not None:
+        tip += f"<br>Categoría: {html.escape(level)}"
+    return tip
+
+
+def _map(frame: pd.DataFrame, selected: set[str], breaks, chart_key: str,
+         unit: str):
     geo = geography()
     if geo is None or geo.empty:
         st.info("No se dispone de geometría nacional.")
@@ -168,7 +181,6 @@ def _map(frame: pd.DataFrame, selected: set[str], breaks, chart_key: str):
         level = _classify(val, breaks)
         color = CLASSES.get(level, NODATA)
         name = row["pais"] if pd.notna(row["pais"]) else row["COUNTRY"]
-        label = f"{float(val):,.0f}" if pd.notna(val) else "Sin dato reportado"
         coords_x, coords_y = [], []
         for polygon in _parts(row.geometry):
             x, y = polygon.exterior.xy
@@ -176,12 +188,12 @@ def _map(frame: pd.DataFrame, selected: set[str], breaks, chart_key: str):
             coords_y.extend(list(y)+[None])
         if not coords_x:
             continue
-        tip = (f"<b>{html.escape(str(name))}</b><br>Valor: {label}"
-               + (f"<br>Clase: {level}" if level else ""))
+        tip = _country_tooltip(name, val, unit, level)
         fig.add_trace(go.Scatter(
             x=coords_x, y=coords_y, mode="lines", fill="toself",
             fillcolor=color, line=dict(color="#FFFFFF", width=.7),
-            hoveron="fills", hoverinfo="text", hovertemplate=tip+"<extra></extra>",
+            hoveron="points+fills", hoverinfo="text",
+            text=tip, hovertemplate=tip+"<extra></extra>",
             showlegend=False, name=str(name)))
     fig.update_xaxes(range=[-175, -24], fixedrange=True, visible=False,
                      showgrid=False, zeroline=False, constrain="domain")
@@ -234,10 +246,10 @@ def panorama_page(D, selected, names=None):
                 with card(heading,
                           f"Último mes con registros: {last} · {count}/{len(selected)} países",
                           source, height=H):
+                    unit = "Muertes" if metric == "muertes_reportadas" else "Eventos"
                     _map(frame, selected, breaks,
-                         chart_key=f"panorama_{kind}_{metric}")
-                    _scale_legend(frame, "muertes reportadas"
-                                  if metric == "muertes_reportadas" else "eventos")
+                         chart_key=f"panorama_{kind}_{metric}", unit=unit)
+                    _scale_legend(frame, unit)
     st.caption(
         "Referencia temporal: el último mes publicado se identifica por indicador. "
         "Los cinco mapas pueden corresponder a meses distintos. "
