@@ -123,7 +123,7 @@ def main():
                 # Revisar el KPI realmente renderizado, no solo el código fuente.
                 value = cells.first.locator(".ops-strip-value").inner_text().strip()
                 caption = cells.first.locator(".ops-strip-label").inner_text().strip()
-                if caption != "MONITOREO MÁS RECIENTE":
+                if caption != "PANORAMA DEL ÚLTIMO MES":
                     raise AssertionError(
                         f"El primer KPI no es el monitoreo mensual: {caption!r}"
                     )
