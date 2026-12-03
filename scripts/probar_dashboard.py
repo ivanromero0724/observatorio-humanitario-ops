@@ -264,7 +264,6 @@ def main():
     assert OPS_LABELS["Camas hospitalarias"].endswith("1,000 habitantes")
     assert UNODC_LABELS["Delitos sexuales"]["unit"] == "Tasa por 100,000 habitantes"
     assert "100,000 habitantes" in UNODC_LABELS["Delitos sexuales"]["introduction"]
-    assert "100,000 habitantes" in glossary["UNODC"][1]
     assert _map_number(12345.67,"events","Tasa por 100,000 habitantes") == (
         "12,345.7 Tasa por 100,000 habitantes")
     assert _map_number(12345.67,"events","eventos") == "12,346 eventos"
@@ -321,6 +320,7 @@ def main():
     assert "Internal Displacement Updates" in glossary["IDMC"][1]
     assert "Humanitarian API" in glossary["HDX / HAPI"][0]
     assert "United Nations Survey" in glossary["UNODC"][1]
+    assert "100,000 habitantes" in glossary["UNODC"][1]
     assert set(VINCULACIONES)==set(glossary), "Falta vinculación en alguna fuente"
     assert all(isinstance(x, str) and len(x)>30 for x in VINCULACIONES.values())
     assert "Comisión Europea" in VINCULACIONES["INFORM Risk"]
