@@ -212,6 +212,25 @@ def _map(frame: pd.DataFrame, selected: set[str], breaks, chart_key: str,
                     config={"displayModeBar": False, "scrollZoom": False})
 
 
+MESES_ES = (
+    "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+)
+
+
+def _month_label(period: str) -> str:
+    """Convierte YYYY-MM en «Mes Año» sin depender de la configuración regional."""
+    try:
+        year, month = str(period).split("-")
+        if len(year) == 4 and len(month) == 2 and year.isdigit():
+            number = int(month)
+            if 1 <= number <= 12:
+                return f"{MESES_ES[number - 1]} {year}"
+    except ValueError:
+        pass
+    return str(period)
+
+
 def panorama_page(D, selected, names=None):
     title("01 / PANORAMA GENERAL", "Panorama regional de eventos",
           "Cinco mapas para explorar la violencia y el desplazamiento interno en las Américas.")
@@ -244,7 +263,7 @@ def panorama_page(D, selected, names=None):
             kind,metric,heading,source,frame,last,breaks,count,within=item
             with col:
                 with card(heading,
-                          f"Último mes con registros: {last} · {count}/{len(selected)} países",
+                          f"Último mes con registros: {_month_label(last)} · {count}/{len(selected)} países",
                           source, height=H):
                     unit = "Muertes" if metric == "muertes_reportadas" else "Eventos"
                     _map(frame, selected, breaks,
