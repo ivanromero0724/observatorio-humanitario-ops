@@ -175,16 +175,92 @@ FUENTES = {
 }
 
 
+
+# Tipo de institución, pertenencia o vínculo efectivo con entidades mayores.
+# "Vinculación" no implica que todas estas entidades pertenezcan a la ONU:
+# algunas son ONG independientes, grupos universitarios o alianzas.
+VINCULACIONES = {
+    "ACLED": (
+        "Organización de investigación independiente y sin fines de lucro, "
+        "registrada en Estados Unidos; no es un organismo de Naciones Unidas."
+    ),
+    "ACAPS": (
+        "Organización independiente y sin fines de lucro dedicada al análisis "
+        "humanitario; no forma parte del sistema de Naciones Unidas."
+    ),
+    "AWSD": (
+        "Proyecto de **Humanitarian Outcomes**, organización independiente "
+        "especializada en investigación y análisis del sector humanitario."
+    ),
+    "UNODC": (
+        "Oficina de la **Organización de las Naciones Unidas (ONU)**."
+    ),
+    "IDMC": (
+        "Centro que forma parte del **Consejo Noruego para Refugiados "
+        "(NRC)**, organización humanitaria independiente."
+    ),
+    "ACNUR / UNHCR": (
+        "Organismo de la **Organización de las Naciones Unidas (ONU)** "
+        "dedicado a la protección de las personas refugiadas."
+    ),
+    "OIM / DTM": (
+        "La **Organización Internacional para las Migraciones (OIM)** es "
+        "una organización intergubernamental vinculada al sistema de "
+        "**Naciones Unidas** como organización conexa; DTM es una "
+        "herramienta de seguimiento de la propia OIM."
+    ),
+    "INFORM Risk": (
+        "Iniciativa interinstitucional coordinada por el **Programa de "
+        "las Naciones Unidas para el Desarrollo (PNUD)**, con dirección "
+        "científica del **Centro Común de Investigación (JRC) de la "
+        "Comisión Europea**, institución de la **Unión Europea**."
+    ),
+    "OPS / OMS": (
+        "La **OPS** es el organismo especializado en salud del sistema "
+        "interamericano y la **Oficina Regional para las Américas de "
+        "la OMS**; la **OMS** es una agencia especializada de Naciones Unidas."
+    ),
+    "OPHI / IPM (MPI)": (
+        "Centro académico de investigación perteneciente a la "
+        "**Universidad de Oxford (Reino Unido)**."
+    ),
+    "IPC": (
+        "Alianza internacional de organismos de Naciones Unidas, "
+        "organizaciones humanitarias y entidades técnicas. Su unidad "
+        "mundial de apoyo está alojada en la **Organización de las "
+        "Naciones Unidas para la Alimentación y la Agricultura (FAO)**; "
+        "también participa el **JRC de la Comisión Europea**."
+    ),
+    "OCHA / PiN": (
+        "La **Oficina de Coordinación de Asuntos Humanitarios (OCHA)** "
+        "pertenece a Naciones Unidas; **PiN** es un indicador utilizado "
+        "en los procesos de planificación humanitaria, no otra organización."
+    ),
+    "OCHA / 3W": (
+        "Información de coordinación humanitaria de la **Oficina de "
+        "Coordinación de Asuntos Humanitarios de las Naciones Unidas "
+        "(OCHA)**; **3W** es un formato de registro de presencia operativa."
+    ),
+    "ReliefWeb": (
+        "Servicio de información humanitaria gestionado por **OCHA**, "
+        "oficina de las **Naciones Unidas**."
+    ),
+    "HDX / HAPI": (
+        "Plataforma de datos y servicio de consulta gestionados en el "
+        "marco de **OCHA / Centro para Datos Humanitarios**, de las "
+        "**Naciones Unidas**. Distribuyen datos de diversas instituciones."
+    ),
+}
+
 def guia_fuentes():
     """Referencia legible y consultable en las cuatro secciones del tablero."""
     with st.expander("Fuentes de información: siglas, indicadores y alcance"):
         st.markdown(
-            "Esta guía presenta las **organizaciones y bases de datos** "
-            "que sustentan las visualizaciones del Observatorio. "
-            "Selecciona un tema para conocer qué significa cada sigla, "
-            "qué mide y dónde consultar su fuente original. Algunas "
-            "bases se distribuyen mediante **OCHA HAPI**, que reúne "
-            "indicadores elaborados por distintas instituciones."
+            "Consulta el **nombre completo, la vinculación institucional "
+            "y los indicadores** de cada fuente utilizada por el Observatorio. "
+            "Se distingue entre organismos de Naciones Unidas, entidades "
+            "de la Unión Europea, universidades, organizaciones "
+            "independientes y plataformas de intercambio de datos."
         )
         tabs = st.tabs(list(FUENTES))
         for tab, (_, items) in zip(tabs, FUENTES.items()):
@@ -192,7 +268,9 @@ def guia_fuentes():
                 for idx, (sigla, expansion, contenido, enlace) in enumerate(items):
                     st.markdown(
                         f"**{sigla}** — {expansion}\n\n"
-                        f"{contenido}  \n"
+                        f"**Vinculación institucional:** "
+                        f"{VINCULACIONES[sigla]}\n\n"
+                        f"**Información disponible:** {contenido}  \n"
                         f"[Consultar fuente]({enlace})"
                     )
                     if idx < len(items) - 1:
