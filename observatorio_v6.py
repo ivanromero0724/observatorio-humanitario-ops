@@ -59,8 +59,8 @@ def main():
             "100.000 habitantes, no a una encuesta de victimización."
         )
         st.caption(
-            "El panorama utiliza clases discretas por terciles de los "
-            "valores reportados por país en cada indicador y mes; "
+            "El panorama identifica el cero en verde y agrupa los valores "
+            "positivos en tres terciles por indicador y mes; "
             "el gris representa ausencia de datos, no un valor cero. "
             "No son umbrales oficiales de alerta. Fuentes: OCHA HAPI/ACLED, IDMC, "
             "UNODC CTS/GLOTIP/incautaciones, OPS, INFORM, ACAPS, ACNUR y OIM."
