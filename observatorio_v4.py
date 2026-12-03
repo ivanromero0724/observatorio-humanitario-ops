@@ -655,9 +655,9 @@ def readiness(D,selected,names):
     ops=filtered(D["ops"],country)
     a,b,c,d=st.columns(4)
     for box,indicator,short in [
-        (a,"Médicos","Personal médico / 10.000"),
-        (b,"Enfermería","Enfermería / 10.000"),
-        (c,"Camas hospitalarias","Camas / 1.000"),
+        (a,"Médicos","Personal médico / 10,000"),
+        (b,"Enfermería","Enfermería / 10,000"),
+        (c,"Camas hospitalarias","Camas / 1,000"),
         (d,"DTP3","Vacunación DTP3 · %"),
     ]:
         q=latest_ops(ops,indicator)
