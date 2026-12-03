@@ -83,7 +83,7 @@ def _level(value, thresholds):
     return "Alta"
 
 
-def _map(frame: pd.DataFrame, selected: set[str], thresholds):
+def _map(frame: pd.DataFrame, selected: set[str], thresholds, chart_key: str):
     geo = geography()
     if geo is None or geo.empty:
         st.info("No se dispone de geometría nacional.")
@@ -125,7 +125,7 @@ def _map(frame: pd.DataFrame, selected: set[str], thresholds):
         hoverlabel=dict(bgcolor="#FFFFFF", bordercolor=BORDER,
                         font=dict(family=FONT, color=TEXT, size=10)),
     )
-    st.plotly_chart(fig, width="stretch",
+    st.plotly_chart(fig, width="stretch", key=chart_key,
                     config={"displayModeBar": False, "scrollZoom": False})
 
 
@@ -182,7 +182,8 @@ def panorama_page(D, selected, names=None):
                 with card(heading,
                           f"Último mes con registros: {last} · {count}/{len(selected)} países",
                           source, height=H):
-                    _map(frame, selected, thresholds)
+                    _map(frame, selected, thresholds,
+                         chart_key=f"panorama_{kind}_{metric}")
                     st.caption(_legend(thresholds))
     st.caption(
         "Referencia temporal: el último mes publicado se identifica por indicador. "
