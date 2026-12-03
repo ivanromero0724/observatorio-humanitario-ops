@@ -7,7 +7,6 @@ from __future__ import annotations
 import streamlit as st
 
 from observatorio_v2 import load_all
-from observatorio_v5 import quality_footer
 from estilo_coe import STYLE, header
 from paginas_operativas import amenazas_page, vulnerabilidad_page, perfil_page
 from panorama_general import panorama_page
@@ -55,7 +54,6 @@ def main():
         vulnerabilidad_page(D,selected,names)
     else:
         perfil_page(D,selected,names)
-    quality_footer(D,selected)
 
 if __name__=="__main__":
     main()
