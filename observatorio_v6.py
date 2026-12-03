@@ -11,6 +11,7 @@ from observatorio_v5 import quality_footer
 from estilo_coe import STYLE, header
 from paginas_operativas import amenazas_page, vulnerabilidad_page, perfil_page
 from panorama_general import panorama_page
+from guia_fuentes import guia_fuentes
 
 PAGES=[
     "Panorama general",
@@ -45,26 +46,7 @@ def main():
                format_func=lambda code:names.get(code,code),key="scope")
         selected=set(opts) if scope=="Todos los países" else {scope}
     header()
-    with st.expander("Cómo interpretar los datos y las fuentes del Observatorio"):
-        st.markdown(
-            "El Observatorio reúne fuentes con periodos, coberturas y unidades "
-            "**diferentes**. Los datos no constituyen un índice único ni una "
-            "clasificación institucional de riesgo. "
-            "**Eventos** (ACLED e IDMC IDU) no equivalen a personas afectadas; "
-            "las **muertes ACLED** son estimaciones asociadas a eventos; "
-            "las **víctimas de trata detectadas** representan registros de "
-            "autoridades, no todas las víctimas; y las **incautaciones** miden "
-            "kilogramos por sustancia, no prevalencia de consumo. "
-            "Las tasas UNODC CTS corresponden a delitos registrados por "
-            "100.000 habitantes, no a una encuesta de victimización."
-        )
-        st.caption(
-            "El panorama identifica el cero en verde y agrupa los valores "
-            "positivos en tres terciles por indicador y mes; "
-            "el gris representa ausencia de datos, no un valor cero. "
-            "No son umbrales oficiales de alerta. Fuentes: OCHA HAPI/ACLED, IDMC, "
-            "UNODC CTS/GLOTIP/incautaciones, OPS, INFORM, ACAPS, ACNUR y OIM."
-        )
+    guia_fuentes()
     if page==PAGES[0]:
         panorama_page(D,selected,names)
     elif page==PAGES[1]:
