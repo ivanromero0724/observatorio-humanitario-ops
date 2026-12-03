@@ -10,8 +10,10 @@ from observatorio_v2 import load_all
 from observatorio_v5 import quality_footer
 from estilo_coe import STYLE, header
 from paginas_operativas import amenazas_page, vulnerabilidad_page, perfil_page
+from panorama_general import panorama_page
 
 PAGES=[
+    "Panorama general",
     "Amenazas y eventos",
     "Vulnerabilidad y respuesta",
     "Perfiles por país",
@@ -43,9 +45,31 @@ def main():
                format_func=lambda code:names.get(code,code),key="scope")
         selected=set(opts) if scope=="Todos los países" else {scope}
     header()
+    with st.expander("Cómo interpretar los datos y las fuentes del Observatorio"):
+        st.markdown(
+            "El Observatorio reúne fuentes con periodos, coberturas y unidades "
+            "**diferentes**. Los datos no constituyen un índice único ni una "
+            "clasificación institucional de riesgo. "
+            "**Eventos** (ACLED e IDMC IDU) no equivalen a personas afectadas; "
+            "las **muertes ACLED** son estimaciones asociadas a eventos; "
+            "las **víctimas de trata detectadas** representan registros de "
+            "autoridades, no todas las víctimas; y las **incautaciones** miden "
+            "kilogramos por sustancia, no prevalencia de consumo. "
+            "Las tasas UNODC CTS corresponden a delitos registrados por "
+            "100.000 habitantes, no a una encuesta de victimización."
+        )
+        st.caption(
+            "Los cortes se identifican en cada visualización; una ausencia de "
+            "registros no equivale a cero. Los semáforos del panorama son "
+            "terciles relativos de los recuentos disponibles por indicador y mes, "
+            "sin umbrales oficiales de alerta. Fuentes: OCHA HAPI/ACLED, IDMC, "
+            "UNODC CTS/GLOTIP/incautaciones, OPS, INFORM, ACAPS, ACNUR y OIM."
+        )
     if page==PAGES[0]:
-        amenazas_page(D,selected,names)
+        panorama_page(D,selected,names)
     elif page==PAGES[1]:
+        amenazas_page(D,selected,names)
+    elif page==PAGES[2]:
         vulnerabilidad_page(D,selected,names)
     else:
         perfil_page(D,selected,names)
