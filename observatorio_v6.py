@@ -1,7 +1,7 @@
 """Observatorio OPS/OMS · organización funcional definida por Laura.
 
-Tres vistas principales: amenazas (incluye movilidad y desplazamiento),
-vulnerabilidad/respuesta y fichas nacionales. Sin niveles OPS no validados.
+Cuatro vistas: panorama, amenazas (incluye movilidad y UNODC),
+vulnerabilidad/respuesta y fichas nacionales. Semáforo descriptivo, no riesgo OPS.
 """
 from __future__ import annotations
 import streamlit as st
