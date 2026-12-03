@@ -1,7 +1,7 @@
 """Panorama mensual con cinco mapas de magnitud relativa en las Américas.
 
-Los colores corresponden a tres clases discretas calculadas con los terciles
-de los valores nacionales reportados por indicador y mes. No son alertas.
+El valor cero se representa en verde y los valores positivos se agrupan
+en tres terciles discretos: amarillo, naranja y rojo. No son alertas.
 """
 from __future__ import annotations
 
@@ -19,11 +19,12 @@ from ui_ops import geography
 from estilo_coe import BORDER, TEXT, FONT
 from tarjetas_resumen import metric_strip
 
-# Colores discretos por tercil, no gradiente continuo.
+# Cero en verde, positivos divididos en tres terciles discretos.
 CLASSES = {
-    "Baja": "#54A98B",
-    "Media": "#E9BF66",
-    "Alta": "#D66C62",
+    "Cero": "#54A98B",
+    "Bajo": "#F0CA5C",
+    "Medio": "#EC9650",
+    "Alto": "#D66C62",
 }
 H = 435
 
@@ -66,13 +67,13 @@ def monthly_frame(D, kind, metric):
 
 
 def _tercile_breaks(frame: pd.DataFrame) -> tuple[float, float] | None:
-    """Cortes P33 y P67 con todos los países que reportaron este mes.
+    """Cortes P33 y P67 exclusivamente de los valores positivos publicados.
 
-    El filtro de países solo cambia la vista del mapa, no sus umbrales.
-    Si muchos países comparten el valor de corte pueden quedar clases vacías.
+    El cero es una categoría independiente; los países ausentes nunca
+    participan en el cálculo. El filtro territorial no altera los terciles.
     """
     values = pd.to_numeric(frame["valor"], errors="coerce")
-    values = values[values.notna() & values.ge(0)]
+    values = values[values.notna() & values.gt(0)]
     if values.empty:
         return None
     q1, q2 = values.quantile([1/3, 2/3]).tolist()
@@ -81,25 +82,29 @@ def _tercile_breaks(frame: pd.DataFrame) -> tuple[float, float] | None:
 
 def _classify(value: float, breaks: tuple[float, float] | None) -> str | None:
     """Cada valor (incluidos los empates) pertenece a una sola clase."""
-    if breaks is None or pd.isna(value) or float(value) < 0:
+    if pd.isna(value) or float(value) < 0:
+        return None
+    if float(value) == 0:
+        return "Cero"
+    if breaks is None:
         return None
     low, high = breaks
-    if low == high and float(value) == low:
-        return "Baja"
     if float(value) <= low:
-        return "Baja"
+        return "Bajo"
     if float(value) <= high:
-        return "Media"
-    return "Alta"
+        return "Medio"
+    return "Alto"
 
 
 def _class_ranges(frame: pd.DataFrame) -> list[tuple[str, float, float]]:
-    """Rangos mínimo–máximo observados de cada tercil existente."""
+    """Cero como referencia; rangos observados de las clases positivas."""
     breaks = _tercile_breaks(frame)
-    if breaks is None:
-        return []
     values = pd.to_numeric(frame["valor"], errors="coerce")
+    if not values.notna().any() or not values.ge(0).any():
+        return []
     class_values = {name: [] for name in CLASSES}
+    # Verde siempre representa 0 aunque ningún país registre cero en ese mes.
+    class_values["Cero"].append(0.0)
     for value in values:
         label = _classify(value, breaks)
         if label is not None:
@@ -115,7 +120,7 @@ def _format_number(value: float) -> str:
 
 
 def _scale_legend(frame: pd.DataFrame, unit: str):
-    """Leyenda independiente, con clases discretas y rangos reales."""
+    """Leyenda pequeña a la izquierda: cero y rangos de tres terciles positivos."""
     ranges = _class_ranges(frame)
     if not ranges:
         st.caption("Sin valores reportados para construir la escala de este mapa.")
@@ -126,17 +131,20 @@ def _scale_legend(frame: pd.DataFrame, unit: str):
                   else f"{_format_number(minimum)}–{_format_number(maximum)}")
         color = CLASSES[label]
         blocks.append(
-            '<div style="flex:1 1 0;min-width:68px">'
-            f'<div style="height:10px;background:{color};border-radius:3px"></div>'
+            '<div style="flex:0 0 76px;width:76px;min-width:0;text-align:left">'
+            f'<div style="width:38px;height:8px;background:{color};'
+            'border-radius:2px"></div>'
             f'<div style="margin-top:4px;font-weight:600">{label}</div>'
             f'<div style="font-variant-numeric:tabular-nums">{values}</div>'
             '</div>'
         )
     st.markdown(
-        '<div style="margin:5px 0 9px;font-size:11px;color:#5C7284">'
+        '<div style="margin:5px 0 9px;font-size:11px;color:#5C7284;'
+        'max-width:340px;text-align:left">'
         f'<div style="font-weight:600;margin-bottom:6px">'
-        f'Escala regional · {html.escape(unit)} (terciles)</div>'
-        '<div style="display:flex;gap:7px;flex-wrap:wrap">'
+        f'Escala regional · {html.escape(unit)}</div>'
+        '<div style="display:flex;justify-content:flex-start;gap:6px;'
+        'flex-wrap:wrap;max-width:340px">'
         + "".join(blocks) + '</div>'
         '<div style="display:flex;align-items:center;gap:5px;margin-top:8px">'
         f'<span style="width:10px;height:10px;background:{NODATA};'
