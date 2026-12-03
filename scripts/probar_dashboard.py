@@ -345,8 +345,9 @@ def main():
     panorama=(ROOT/"panorama_general.py").read_text(encoding="utf-8")
     assert 'Monitoreo mensual · {_month_label(last)}' in panorama
     assert 'países con datos' in panorama
-    assert 'MONITOREO MÁS RECIENTE' in panorama
-    assert 'Último mes disponible entre los indicadores' in panorama
+    assert 'PANORAMA DEL ÚLTIMO MES' in panorama
+    assert 'Periodo más reciente disponible' in panorama
+    assert 'MONITOREO MÁS RECIENTE' not in panorama
     assert 'De cinco indicadores mensuales' not in panorama
     assert 'MAPAS CON DATOS' not in panorama
     assert 'mes_monitoreado = _month_label(periodos[-1]) if periodos else "Sin datos"' in panorama
