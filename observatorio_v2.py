@@ -41,10 +41,10 @@ HAPI_TYPES={
 OPS_LABELS={
     "GINI":"Índice de Gini (0–100)",
     "Escolaridad":"Años promedio de escolaridad",
-    "Mortalidad por homicidio":"Mortalidad por homicidios / 100.000",
-    "Médicos":"Médicos / 10.000 habitantes",
-    "Enfermería":"Personal de enfermería / 10.000 habitantes",
-    "Camas hospitalarias":"Camas hospitalarias / 1.000 habitantes",
+    "Mortalidad por homicidio":"Mortalidad por homicidios / 100,000",
+    "Médicos":"Médicos / 10,000 habitantes",
+    "Enfermería":"Personal de enfermería / 10,000 habitantes",
+    "Camas hospitalarias":"Camas hospitalarias / 1,000 habitantes",
     "DTP3":"Vacunación DTP3 (%)",
     "SRP1":"Vacunación SRP1 (%)",
 }
