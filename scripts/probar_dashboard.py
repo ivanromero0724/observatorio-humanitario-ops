@@ -286,13 +286,21 @@ def main():
     # Cinco indicadores de magnitud relativa en el panorama, sin clasificar
     # ausencia de observación como valores bajos.
     from panorama_general import (
-        MAPS, monthly_frame, relative_scores, _interpolate_color, _scale_legend
+        MAPS, monthly_frame, relative_scores, _interpolate_color,
+        _scale_legend, _legend_values
     )
     panorama=(ROOT/"panorama_general.py").read_text(encoding="utf-8")
     assert "Semáforo **comparativo**" not in panorama
     assert "🟢" not in panorama and "Cortes:" not in panorama
     assert "linear-gradient(to right" in panorama
     assert "def _scale_legend(" in panorama
+    assert "    _scale_legend()" not in panorama
+    assert '_scale_legend(frame, "muertes reportadas"' in panorama
+    assert 'else "eventos")' in panorama
+    assert "Mín. " in panorama and "Mediana " in panorama and "Máx. " in panorama
+    # Verificar valores numéricos reales en cada leyenda individual.
+    assert _legend_values(pd.DataFrame({"valor":[1,4,17,float("nan")]})) == (1.0,4.0,17.0)
+    assert _legend_values(pd.DataFrame({"valor":[float("nan")]})) is None
     assert _interpolate_color(None) != _interpolate_color(0)
     assert _interpolate_color(0) != _interpolate_color(1)
     # Empates deben tener el mismo color; sin datos no hay score.
