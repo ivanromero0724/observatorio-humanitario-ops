@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""QA de controles temáticos con las fuentes realmente integradas."""
+"""Pruebas de interacciones de cuatro secciones operativas del Observatorio."""
 from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
-ROOT = Path(__file__).resolve().parents[1]
-APP = ROOT / "app.py"
-PAGES = [
-    "Amenazas y eventos", "Vulnerabilidad y respuesta", "Perfiles por país",
+ROOT=Path(__file__).resolve().parents[1]
+APP=ROOT/"app.py"
+PAGES=[
+    "Panorama general", "Amenazas y eventos",
+    "Vulnerabilidad y respuesta", "Perfiles por país",
 ]
 
 
@@ -14,88 +15,93 @@ def check(at, where):
     assert not at.exception, f"{where}: {[e.message for e in at.exception]}"
 
 
-def select_if_present(at, key):
-    matching = [x for x in at.selectbox if x.key == key]
-    if matching:
-        assert len(matching[0].options) >= 1, f"{key}: sin opciones"
-        # Probar solo valores originales; las etiquetas format_func son texto visible.
-        values = {"op_event_kind": "civilian_targeting",
-                  "op_un_group": "ASY",
-                  "op_ops_ind": "Médicos"}
-        if key in values:
-            matching[0].set_value(values[key]).run()
-            check(at, key)
+def segmented(at, key):
+    return [x for x in at.get("segmented_control") if x.key==key]
+
+
+def sel(at, key):
+    return [x for x in at.selectbox if x.key==key]
 
 
 def main():
-    at = AppTest.from_file(str(APP), default_timeout=90)
+    at=AppTest.from_file(str(APP),default_timeout=90)
     at.run()
-    check(at, "inicio")
-    assert [x.value for x in at.sidebar.radio] == ["Amenazas y eventos"]
+    check(at,"inicio")
+    assert [x.value for x in at.sidebar.radio]==["Panorama general"]
 
     for page in PAGES:
         at.sidebar.radio[0].set_value(page).run()
-        check(at, page)
-        if page == "Amenazas y eventos":
-            select_if_present(at, "op_event_kind")
-            # Deslizador discreto, con 1, 3, 6, 9 y 12 meses.
-            assert not [x for x in at.selectbox if x.key == "op_event_months"]
-            # AppTest puede no exponer select_slider en su árbol de widgets;
-            # la prueba Playwright sí confirma el control real en el navegador.
-            sliders = [x for x in at.get("select_slider")
-                       if x.key == "op_event_months"]
+        check(at,page)
+        if page=="Panorama general":
+            assert len(at.get("plotly_chart"))>=5, "Faltan mapas del panorama"
+        elif page=="Amenazas y eventos":
+            events=sel(at,"op_event_kind")
+            if events:
+                events[0].set_value("civilian_targeting").run()
+                check(at,"evento civil")
+            sliders=[x for x in at.get("select_slider") if x.key=="op_event_months"]
             if sliders:
-                for value in (1, 3, 6, 9, 12):
-                    sliders[0].set_value(value).run()
-                    check(at, f"periodo de {value} meses")
-                    sliders = [x for x in at.get("select_slider")
-                               if x.key == "op_event_months"]
-            else:
-                assert "st.select_slider(" in (ROOT / "paginas_operativas.py").read_text(
-                    encoding="utf-8")
-                check(at, "deslizador renderizado")
-            # Movilidad debe abrirse como subtema de amenazas, no como página.
-            sections = [x for x in at.get("segmented_control")
-                        if x.key == "op_amenazas_grupo"]
-            if sections:
-                sections[0].set_value("Movilidad y desplazamiento").run()
-                check(at, "amenazas · movilidad")
-                mobility = [x for x in at.get("segmented_control")
-                            if x.key == "op_movilidad_grupo"]
-                assert mobility, "Falta selector Refugio/Desplazamiento"
-                mobility[0].set_value("Desplazamiento interno").run()
-                check(at, "amenazas · desplazamiento interno")
-                assert [x for x in at.get("segmented_control")
-                        if x.key == "op_desplazamiento_modo"]
-        elif page == "Vulnerabilidad y respuesta":
-            select_if_present(at, "op_ops_ind")
-            select_if_present(at, "op_ipc_country")
-            # Pobreza aparece al principio del selector de Salud y sociedad,
-            # sin una pestaña separada que duplique la visualización.
-            groups = [x for x in at.get("segmented_control")
-                      if x.key == "op_vulnerabilidad_grupo"]
+                for months in (1,3,6,9,12):
+                    sliders[0].set_value(months).run()
+                    check(at,f"eventos {months} meses")
+                    sliders=[x for x in at.get("select_slider")
+                             if x.key=="op_event_months"]
+            groups=segmented(at,"op_amenazas_grupo")
             if groups:
-                groups[0].set_value("Salud y sociedad").run()
-                check(at, "vulnerabilidad · salud y sociedad")
-                indicators = [x for x in at.selectbox if x.key == "op_ops_ind"]
-                assert indicators, "Falta selector de indicadores de contexto"
-                assert "MPI_HEADCOUNT_RATIO" in indicators[0].options, (
-                    "No aparece pobreza multidimensional en Salud y sociedad")
-                assert list(indicators[0].options).index("MPI_HEADCOUNT_RATIO") <= 1, (
-                    "La opción de pobreza debe ser visible sin desplazar el menú")
-                assert "Pobreza" not in groups[0].options, (
-                    "Pobreza debe estar integrada en Salud y sociedad")
-                indicators[0].set_value("MPI_HEADCOUNT_RATIO").run()
-                check(at, "vulnerabilidad · incidencia de pobreza")
-                years = [x for x in at.checkbox if x.key == "op_ops_common"]
-                if years:
-                    years[0].set_value(True).run()
-                    check(at, "vulnerabilidad · pobreza con año común")
-                    assert any(x.key == "op_ops_year" for x in at.selectbox)
+                groups[0].set_value("Delitos y economías ilícitas").run()
+                check(at,"delitos UNODC")
+                themes=segmented(at,"op_unodc_topic")
+                assert themes, "Falta selector de tres temas UNODC"
+                for topic,key in [
+                    ("Delitos sexuales","unodc_cts"),
+                    ("Trata de personas","unodc_glotip"),
+                    ("Incautaciones de drogas","unodc_seizures"),
+                ]:
+                    themes[0].set_value(topic).run()
+                    check(at,topic)
+                    assert sel(at,"op_unodc_indicator_"+key), (
+                        f"No está el selector de la fuente {key}")
+                    themes=segmented(at,"op_unodc_topic")
+                groups=segmented(at,"op_amenazas_grupo")
+                groups[0].set_value("Movilidad y desplazamiento").run()
+                check(at,"amenazas · movilidad")
+                mob=segmented(at,"op_movilidad_grupo")
+                assert mob,"Falta selector Refugio/Desplazamiento"
+                mob[0].set_value("Desplazamiento interno").run()
+                check(at,"amenazas · desplazamiento")
+                assert segmented(at,"op_desplazamiento_modo")
+        elif page=="Vulnerabilidad y respuesta":
+            groups=segmented(at,"op_vulnerabilidad_grupo")
+            if groups:
+                groups[0].set_value("Capacidad de respuesta en salud").run()
+                check(at,"capacidad sanitaria")
+                health=sel(at,"op_health_ind")
+                assert health, "Falta selector de capacidad sanitaria"
+                assert "Médicos" in health[0].options
+                assert "GINI" not in health[0].options
+                groups=segmented(at,"op_vulnerabilidad_grupo")
+                groups[0].set_value("Determinantes sociales").run()
+                check(at,"determinantes sociales")
+                social=sel(at,"op_social_ind")
+                assert social,"Falta selector de determinantes"
+                assert "GINI" in social[0].options
+                assert "MPI_HEADCOUNT_RATIO" in social[0].options
+                assert "Médicos" not in social[0].options
+                social[0].set_value("MPI_HEADCOUNT_RATIO").run()
+                check(at,"pobreza multidimensional")
+                common=[x for x in at.checkbox if x.key=="op_social_common"]
+                if common:
+                    common[0].set_value(True).run()
+                    check(at,"pobreza año común")
+                    assert sel(at,"op_social_year")
+                groups=segmented(at,"op_vulnerabilidad_grupo")
+                groups[0].set_value("Respuesta").run()
+                check(at,"respuesta sin FTS")
         else:
-            select_if_present(at, "op_profile_country")
-    print("OK: tres páginas temáticas; movilidad dentro de amenazas")
+            chosen=sel(at,"op_profile_country")
+            assert chosen, "Falta selector del perfil"
+    print("OK: cuatro secciones y selección temática ACLED/UNODC, salud y sociedad")
 
 
-if __name__ == "__main__":
+if __name__=="__main__":
     main()
