@@ -22,10 +22,14 @@ Las cuatro secciones principales utilizan indicadores con información integrada
 En la parte superior de las cuatro secciones está el desplegable
 **«Fuentes de información: siglas, indicadores y alcance»**, que sustituye
 la nota genérica de interpretación por una guía temática consultable.
-Explica el significado de cada denominación, qué indicadores aporta al
-Observatorio y enlaza a su fuente original. Agrupa 15 fuentes/conjuntos
-en cuatro pestañas: **Violencia y seguridad**, **Movilidad y desplazamiento**,
-**Riesgo, salud y sociedad** y **Necesidades y respuesta**.
+Explica el significado de cada denominación, **su adscripción o
+vinculación institucional**, qué indicadores aporta al Observatorio y
+enlaza a su fuente original. Se diferencia entre organismos de Naciones
+Unidas, entidades de la Unión Europea, universidades, organizaciones
+independientes y plataformas de intercambio de información. Agrupa
+15 fuentes/conjuntos en cuatro pestañas: **Violencia y seguridad**,
+**Movilidad y desplazamiento**, **Riesgo, salud y sociedad** y
+**Necesidades y respuesta**.
 
 La guía diferencia los **productores de datos** (por ejemplo ACLED, IDMC,
 ACAPS, OPS, ACNUR u OPHI) de **OCHA HDX/HAPI**, que actúa como plataforma
