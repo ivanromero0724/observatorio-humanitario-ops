@@ -59,10 +59,10 @@ def main():
             "100.000 habitantes, no a una encuesta de victimización."
         )
         st.caption(
-            "Los cortes se identifican en cada visualización; una ausencia de "
-            "registros no equivale a cero. Los semáforos del panorama son "
-            "terciles relativos de los recuentos disponibles por indicador y mes, "
-            "sin umbrales oficiales de alerta. Fuentes: OCHA HAPI/ACLED, IDMC, "
+            "El panorama utiliza una escala continua según la posición "
+            "relativa de los valores reportados por país en cada indicador y mes; "
+            "el gris representa ausencia de datos, no un valor cero. "
+            "No son umbrales oficiales de alerta. Fuentes: OCHA HAPI/ACLED, IDMC, "
             "UNODC CTS/GLOTIP/incautaciones, OPS, INFORM, ACAPS, ACNUR y OIM."
         )
     if page==PAGES[0]:
