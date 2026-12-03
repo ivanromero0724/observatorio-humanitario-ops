@@ -311,8 +311,11 @@ def main():
     # ausencia de observación como valores bajos.
     from panorama_general import (
         MAPS, monthly_frame, _tercile_breaks, _classify,
-        _scale_legend, _class_ranges, _country_tooltip, CLASSES
+        _scale_legend, _class_ranges, _country_tooltip, _month_label, CLASSES
     )
+    assert _month_label("2026-11")=="Noviembre 2026"
+    assert _month_label("2025-01")=="Enero 2025"
+    assert _month_label("sin datos")=="sin datos"
     panorama=(ROOT/"panorama_general.py").read_text(encoding="utf-8")
     assert "Semáforo **comparativo**" not in panorama
     assert "Los eventos de violencia política y violencia contra civiles pueden" not in panorama
