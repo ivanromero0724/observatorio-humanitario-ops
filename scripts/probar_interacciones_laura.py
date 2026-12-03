@@ -77,17 +77,25 @@ def main():
                 check(at,"capacidad sanitaria")
                 health=sel(at,"op_health_ind")
                 assert health, "Falta selector de capacidad sanitaria"
-                assert "Médicos" in health[0].options
-                assert "GINI" not in health[0].options
+                health_labels=[str(o) for o in health[0].options]
+                assert any("Médicos" in name for name in health_labels), health_labels
+                assert not any("Gini" in name for name in health_labels), health_labels
                 groups=segmented(at,"op_vulnerabilidad_grupo")
                 groups[0].set_value("Determinantes sociales").run()
                 check(at,"determinantes sociales")
                 social=sel(at,"op_social_ind")
                 assert social,"Falta selector de determinantes"
-                assert "GINI" in social[0].options
-                assert "MPI_HEADCOUNT_RATIO" in social[0].options
-                assert "Médicos" not in social[0].options
-                social[0].set_value("MPI_HEADCOUNT_RATIO").run()
+                social_labels=[str(o) for o in social[0].options]
+                assert any("Gini" in name or name=="GINI"
+                           for name in social_labels), social_labels
+                assert any("pobreza multidimensional" in name.lower()
+                           or name=="MPI_HEADCOUNT_RATIO"
+                           for name in social_labels), social_labels
+                assert not any("Médicos" in name for name in social_labels)
+                poverty_option=next(o for o in social[0].options
+                    if "pobreza multidimensional" in str(o).lower()
+                    or o=="MPI_HEADCOUNT_RATIO")
+                social[0].set_value(poverty_option).run()
                 check(at,"pobreza multidimensional")
                 common=[x for x in at.checkbox if x.key=="op_social_common"]
                 if common:
