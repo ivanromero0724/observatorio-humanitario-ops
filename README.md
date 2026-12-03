@@ -12,14 +12,14 @@ personas y servicios. **No es un monitor de brotes ni de El Niño.**
 **Interfaz activa:** [`app.py`](app.py) → [`observatorio_v6.py`](observatorio_v6.py).
 Las cuatro secciones principales utilizan indicadores con información integrada:
 
-1. **Panorama general:** cinco mapas mensuales de magnitud relativa (semáforo descriptivo): violencia política, fallecimientos asociados, violencia contra civiles, manifestaciones y desplazamiento reciente IDMC IDU.
+1. **Panorama general:** cinco mapas mensuales con gradiente continuo de magnitud relativa y leyenda visual: violencia política, fallecimientos asociados, violencia contra civiles, manifestaciones y desplazamiento reciente IDMC IDU.
 2. **Amenazas y eventos:** violencia agregada (HAPI/ACLED), **ACLED Conflict Index 2025**, crisis/acceso (ACAPS), seguridad del personal humanitario (AWSD), movilidad/IDMC/ACNUR/OIM y **Delitos y economías ilícitas** (UNODC: delitos sexuales, trata de personas e incautaciones de drogas).
 3. **Vulnerabilidad y respuesta:** INFORM; **Capacidad de respuesta en salud** (médicos, enfermería, camas, DTP3, SRP1); **Determinantes sociales** (Gini, escolaridad, incidencia de pobreza multidimensional OPHI MPI/HAPI, mortalidad por homicidios); personas en necesidad (PiN), seguridad alimentaria y **presencia sectorial 3W**. Se retiró de la vista el panel de financiación FTS.
 4. **Perfiles por país:** resumen de eventos, crisis, movilidad, indicadores de capacidad sanitaria y reportes ReliefWeb.
 
 ### Cómo interpretar las visualizaciones
 
-Los colores verde, amarillo y rojo del **Panorama general** son **terciles relativos de la magnitud reportada** en cada indicador y en su último mes disponible entre los países con datos; **no indican ausencia de peligro ni clasificación de riesgo o prioridad OPS**. Gris significa que no existe un registro comparable en el mes/ámbito (no equivale a valor cero). Los cortes y periodos pueden ser distintos entre mapas. Son recuentos absolutos, no tasas ajustadas por población.
+El **Panorama general** usa un **mapa de colores continuo** (verde → ámbar → rojo) según el rango porcentual de los valores reportados entre países con datos para cada indicador y su último mes disponible. Los empates mantienen el mismo color; cuando todos los valores son iguales se representa el color central. La leyenda gráfica aparece una sola vez, sin cortes numéricos. **La escala no indica niveles oficiales de riesgo o prioridad OPS**. Gris significa ausencia de registro para el ámbito/mes (no equivale a cero). Cada indicador se compara dentro de su propio mes, por lo que las fechas pueden diferir. Son recuentos absolutos, no tasas ajustadas por población.
 
 Los **eventos ACLED** no son personas afectadas; sus muertes son estimaciones vinculadas a incidentes. Los **eventos recientes IDMC IDU** no son personas desplazadas y su cobertura es parcial. **INFORM Risk** es riesgo humanitario multiamenaza, distinto del **ACLED Conflict Index**, que clasifica violencia política por letalidad, difusión geográfica, peligro para civiles y fragmentación de actores armados. La edición ACLED disponible abarca **1-dic-2024 a 28-nov-2025**.
 
