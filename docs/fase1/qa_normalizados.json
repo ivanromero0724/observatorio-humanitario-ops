@@ -1,5 +1,5 @@
 {
-  "evaluacion_utc": "2026-11-06T17:01:08.729385+00:00",
+  "evaluacion_utc": "2026-12-06T21:21:46.151433+00:00",
   "aprobacion_metodologica_ops": false,
   "estado": "pasa",
   "validaciones": {
@@ -26,7 +26,7 @@
     },
     "warmonit": {
       "bytes": 239,
-      "sha256": "e784af55315ce2d967fac13677bf4d3fb4d48b1d28f2948a64c53c15d716e38f"
+      "sha256": "cbe284a783f3b29bc1f7e7657fa3a47d3f18ea031a9d52ac0b04d0c33559d7aa"
     }
   },
   "errores": []

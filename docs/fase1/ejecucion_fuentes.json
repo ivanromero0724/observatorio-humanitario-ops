@@ -1,9 +1,9 @@
 {
-  "fecha_utc": "2026-11-06T17:00:45Z",
+  "fecha_utc": "2026-12-06T21:21:21Z",
   "estado": {
     "WarMonit": {
       "estado": "descarga_ok",
-      "detalle": "{'total_mundial': 20, 'americas': 2, 'fecha': '2026-11-06', 'licencia': 'CC-BY-4.0'}"
+      "detalle": "{'total_mundial': 20, 'americas': 2, 'fecha': '2026-12-06', 'licencia': 'CC-BY-4.0'}"
     },
     "INFORM_Risk": {
       "estado": "descarga_ok",
