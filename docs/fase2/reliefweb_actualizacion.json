@@ -1,103 +1,103 @@
 {
-  "fecha_utc": "2026-12-08T02:29:07.854131+00:00",
-  "desde_utc": "2026-09-09T02:29:07+00:00",
+  "fecha_utc": "2026-12-15T10:16:25.251930+00:00",
+  "desde_utc": "2026-09-16T10:16:25+00:00",
   "ventana_dias": 90,
   "paises_evaluados": 35,
   "paises_completos": 35,
-  "filas_pais_reporte": 1732,
-  "reportes_unicos": 831,
+  "filas_pais_reporte": 1762,
+  "reportes_unicos": 818,
   "metodologia": "Todos los reportes de 90 días asociados al país, con paginación exhaustiva. Un reporte regional puede aparecer para varios países; no son eventos ni totales de crisis.",
   "datos_guardados": "Solo metadatos enlazados a ReliefWeb, sin cuerpos o adjuntos",
   "detalle": [
     {
       "iso3": "CAN",
       "estado": "COMPLETO",
-      "reportes": 19
+      "reportes": 17
     },
     {
       "iso3": "USA",
       "estado": "COMPLETO",
-      "reportes": 37
+      "reportes": 35
     },
     {
       "iso3": "MEX",
       "estado": "COMPLETO",
-      "reportes": 62
+      "reportes": 65
     },
     {
       "iso3": "BLZ",
       "estado": "COMPLETO",
-      "reportes": 16
+      "reportes": 15
     },
     {
       "iso3": "CRI",
       "estado": "COMPLETO",
-      "reportes": 34
+      "reportes": 35
     },
     {
       "iso3": "SLV",
       "estado": "COMPLETO",
-      "reportes": 56
+      "reportes": 60
     },
     {
       "iso3": "GTM",
       "estado": "COMPLETO",
-      "reportes": 91
+      "reportes": 97
     },
     {
       "iso3": "HND",
       "estado": "COMPLETO",
-      "reportes": 73
+      "reportes": 80
     },
     {
       "iso3": "NIC",
       "estado": "COMPLETO",
-      "reportes": 13
+      "reportes": 12
     },
     {
       "iso3": "PAN",
       "estado": "COMPLETO",
-      "reportes": 123
+      "reportes": 127
     },
     {
       "iso3": "ATG",
       "estado": "COMPLETO",
-      "reportes": 5
+      "reportes": 6
     },
     {
       "iso3": "BHS",
       "estado": "COMPLETO",
-      "reportes": 8
+      "reportes": 6
     },
     {
       "iso3": "BRB",
       "estado": "COMPLETO",
-      "reportes": 6
+      "reportes": 7
     },
     {
       "iso3": "CUB",
       "estado": "COMPLETO",
-      "reportes": 60
+      "reportes": 54
     },
     {
       "iso3": "DMA",
       "estado": "COMPLETO",
-      "reportes": 10
+      "reportes": 11
     },
     {
       "iso3": "DOM",
       "estado": "COMPLETO",
-      "reportes": 42
+      "reportes": 40
     },
     {
       "iso3": "GRD",
       "estado": "COMPLETO",
-      "reportes": 14
+      "reportes": 10
     },
     {
       "iso3": "HTI",
       "estado": "COMPLETO",
-      "reportes": 254
+      "reportes": 259
     },
     {
       "iso3": "JAM",
@@ -107,22 +107,22 @@
     {
       "iso3": "KNA",
       "estado": "COMPLETO",
-      "reportes": 6
+      "reportes": 8
     },
     {
       "iso3": "LCA",
       "estado": "COMPLETO",
-      "reportes": 16
+      "reportes": 15
     },
     {
       "iso3": "VCT",
       "estado": "COMPLETO",
-      "reportes": 14
+      "reportes": 12
     },
     {
       "iso3": "TTO",
       "estado": "COMPLETO",
-      "reportes": 5
+      "reportes": 6
     },
     {
       "iso3": "ARG",
@@ -137,37 +137,37 @@
     {
       "iso3": "BRA",
       "estado": "COMPLETO",
-      "reportes": 54
+      "reportes": 61
     },
     {
       "iso3": "CHL",
       "estado": "COMPLETO",
-      "reportes": 33
+      "reportes": 36
     },
     {
       "iso3": "COL",
       "estado": "COMPLETO",
-      "reportes": 205
+      "reportes": 197
     },
     {
       "iso3": "ECU",
       "estado": "COMPLETO",
-      "reportes": 84
+      "reportes": 91
     },
     {
       "iso3": "GUY",
       "estado": "COMPLETO",
-      "reportes": 5
+      "reportes": 6
     },
     {
       "iso3": "PRY",
       "estado": "COMPLETO",
-      "reportes": 23
+      "reportes": 27
     },
     {
       "iso3": "PER",
       "estado": "COMPLETO",
-      "reportes": 79
+      "reportes": 85
     },
     {
       "iso3": "SUR",
@@ -177,12 +177,12 @@
     {
       "iso3": "URY",
       "estado": "COMPLETO",
-      "reportes": 15
+      "reportes": 17
     },
     {
       "iso3": "VEN",
       "estado": "COMPLETO",
-      "reportes": 170
+      "reportes": 165
     }
   ]
 }
