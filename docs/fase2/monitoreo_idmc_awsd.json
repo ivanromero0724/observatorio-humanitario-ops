@@ -1,5 +1,5 @@
 {
-  "fecha_utc": "2026-12-21T21:39:37.375033+00:00",
+  "fecha_utc": "2026-12-28T23:20:25.350741+00:00",
   "alcance": "35 países OPS; solo agregados nacionales",
   "derechos": "IDMC: CC BY-NC-SA 3.0 IGO; AWSD: atribución a Humanitarian Outcomes",
   "awsd": {
@@ -26,7 +26,7 @@
   "idu": {
     "estado": "PUBLICADO",
     "forma": "list",
-    "registros": 5221,
+    "registros": 5100,
     "campos_superiores": [],
     "campos_registro": [
       "category",
@@ -67,77 +67,78 @@
     ],
     "categorias": {
       "displacement_type": {
-        "Disaster": 3481,
-        "Conflict": 1739,
+        "Disaster": 3413,
+        "Conflict": 1686,
         "Other": 1
       },
       "category": {
-        "Weather related": 3297,
-        "None": 1740,
-        "Geophysical": 154,
-        "Mixed disasters": 30
+        "Weather related": 3239,
+        "None": 1687,
+        "Geophysical": 145,
+        "Mixed disasters": 29
       },
       "type": {
-        "Flood": 1244,
+        "Flood": 1269,
         "Storm": 964,
-        "International armed conflict (IAC)": 632,
-        "Non-International armed conflict (NIAC)": 523,
-        "Drought": 476,
-        "Wildfire": 443,
-        "Unclear/Unknown": 301,
-        "Other situations of violence (OSV)": 283,
-        "Mass Movement": 180,
-        "Earthquake": 119,
-        "Mixed disasters": 30,
+        "International armed conflict (IAC)": 613,
+        "Non-International armed conflict (NIAC)": 471,
+        "Wildfire": 424,
+        "Drought": 408,
+        "Other situations of violence (OSV)": 329,
+        "Unclear/Unknown": 273,
+        "Mass Movement": 182,
+        "Earthquake": 112,
+        "Mixed disasters": 29,
         "Volcanic activity": 14
       },
       "displacement_occurred": {
-        "Displacement without preventive evacuations reported": 3145,
-        "None": 1970,
-        "Displacement reporting preventive evacuations": 106
+        "Displacement without preventive evacuations reported": 3040,
+        "None": 1961,
+        "Displacement reporting preventive evacuations": 99
       },
       "qualifier": {
-        "total": 4386,
-        "more than or equal to": 561,
-        "approximately": 260,
-        "less than or equal to": 14
+        "total": 4294,
+        "more than or equal to": 540,
+        "approximately": 253,
+        "less than or equal to": 13
       },
       "role": {
-        "Recommended figure": 4252,
-        "Triangulation": 969
+        "Recommended figure": 4157,
+        "Triangulation": 943
       },
       "year": {
-        "2026": 5219,
+        "2026": 5098,
         "2011": 1,
         "2010": 1
       }
     },
     "iso3_35_paises": {
+      "URY": 19,
+      "ECU": 57,
       "ARG": 139,
-      "MEX": 73,
-      "HTI": 106,
-      "USA": 127,
-      "BRA": 375,
-      "PER": 440,
-      "PRY": 2,
-      "URY": 11,
+      "MEX": 69,
+      "BOL": 12,
+      "PRY": 3,
+      "HTI": 157,
+      "USA": 121,
+      "CHL": 98,
+      "BRA": 346,
+      "PER": 435,
       "PAN": 1,
       "VCT": 1,
-      "CHL": 85,
       "NIC": 3,
       "HND": 1,
-      "ECU": 3,
-      "VEN": 8,
+      "VEN": 6,
       "CRI": 1,
-      "COL": 13,
-      "CAN": 18,
+      "COL": 14,
+      "CAN": 13,
       "GTM": 5
     },
-    "eventos_id_repetidos": 2901,
-    "figuras_numericas": 5221,
-    "eventos_idu_agrupados": 12,
+    "eventos_id_repetidos": 2804,
+    "figuras_numericas": 5100,
+    "eventos_idu_agrupados": 11,
     "paises_conflicto_con_registros": 4,
-    "registros_conflicto_recomendados_procesados": 87,
+    "registros_conflicto_recomendados_procesados": 118,
     "criterio": "event_id único por país y mes de inicio; sin sumar figuras"
   }
 }
